@@ -1,0 +1,8 @@
+[
+  {"id":"CAT001","name":"Travel"},
+  {"id":"CAT002","name":"Food & Meals"},
+  {"id":"CAT003","name":"Accommodation"},
+  {"id":"CAT004","name":"Office Supplies"},
+  {"id":"CAT005","name":"Internet & Phone"},
+  {"id":"CAT006","name":"Other"}
+]

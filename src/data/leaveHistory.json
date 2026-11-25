@@ -1,0 +1,5 @@
+[
+  {"id":"LA001","leaveTypeId":"LT001","startDate":"2026-01-12","endDate":"2026-01-13","reason":"Personal work","status":"Approved"},
+  {"id":"LA002","leaveTypeId":"LT002","startDate":"2026-03-04","endDate":"2026-03-04","reason":"Not feeling well","status":"Approved"},
+  {"id":"LA003","leaveTypeId":"LT003","startDate":"2026-12-14","endDate":"2026-12-16","reason":"Family trip","status":"Pending"}
+]

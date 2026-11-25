@@ -1,0 +1,5 @@
+[
+  {"id":"EXP001","categoryId":"CAT001","title":"Client site visit cab","expenseDate":"2026-11-10","currency":"INR","amount":850,"status":"Approved","comment":"Cab to client office"},
+  {"id":"EXP002","categoryId":"CAT002","title":"Team lunch","expenseDate":"2026-11-14","currency":"INR","amount":2400,"status":"Pending","comment":"Lunch with project team"},
+  {"id":"EXP003","categoryId":"CAT004","title":"Notebook and stationery","expenseDate":"2026-11-18","currency":"INR","amount":560,"status":"Rejected","comment":"Duplicate claim"}
+]

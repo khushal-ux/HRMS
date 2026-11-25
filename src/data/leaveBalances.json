@@ -1,0 +1,5 @@
+[
+  {"leaveTypeId":"LT001","leaveTypeName":"Casual Leave","balanceRemaining":8,"accrued":12,"used":4},
+  {"leaveTypeId":"LT002","leaveTypeName":"Sick Leave","balanceRemaining":6,"accrued":8,"used":2},
+  {"leaveTypeId":"LT003","leaveTypeName":"Earned Leave","balanceRemaining":15,"accrued":20,"used":5}
+]
