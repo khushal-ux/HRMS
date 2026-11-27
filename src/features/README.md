@@ -1,16 +1,18 @@
 # HRMS feature modules
 
-## Expenses
-- `expensesApi.ts`: Axios API methods for expenses, categories, and receipt uploads.
-- `ExpensesDashboard.tsx`: My Expenses, Claims, and Advances tabs.
-- `ExpenseItemForm.tsx`: React Hook Form + Zod validated expense form.
+Every module follows the same shape so data stays per employee:
 
-## Leave
-- `leaveApi.ts`: Axios API methods for leave types, balance, applications, and history.
-- `LeaveDashboard.tsx`: leave balance summary and leave history.
-- `LeaveBalanceCard.tsx`: individual balance card and usage progress.
+```
+<module>/
+  types.ts            domain types
+  …Store.ts           mock persistence, one localStorage record per employee (employeeId)
+  …Api.ts             async API (mock store, or Axios when VITE_USE_MOCK_DATA=false)
+  use….ts             React Query hooks; employeeId is part of every query key
+  …Dashboard.tsx      UI (gets the signed-in user from useAuth())
+```
 
-## API configuration
-Set `VITE_API_BASE_URL` in your frontend `.env` file to your backend API base URL. If omitted, requests use `/api`.
-
-The endpoint paths and response shapes are starter contracts; align them with the backend routes and DTOs used by your team.
+- **auth** – login, registration, session, `isHrUser`.
+- **leave** – balances (calculated), apply, cancel pending, history.
+- **expenses** – list, submit, withdraw pending, totals in INR.
+- **attendance** – clock in/out, calendar, stats, 30-day table, partial-day and regularization requests.
+  HR users can open any employee read-only; all other users only see themselves.

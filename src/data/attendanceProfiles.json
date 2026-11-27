@@ -1,0 +1,202 @@
+[
+  {
+    "employeeId": "EMP-1001",
+    "weekdayPattern": [
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 4,
+    "outHour": 18,
+    "outMinute": 0
+  },
+  {
+    "employeeId": "EMP-1002",
+    "weekdayPattern": [
+      "WFH",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "PRESENT",
+      "WFH"
+    ],
+    "baseInMinute": 10,
+    "outHour": 18,
+    "outMinute": 5
+  },
+  {
+    "employeeId": "EMP-1003",
+    "weekdayPattern": [
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "ABSENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT"
+    ],
+    "baseInMinute": 0,
+    "outHour": 17,
+    "outMinute": 45
+  },
+  {
+    "employeeId": "EMP-1004",
+    "weekdayPattern": [
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 7,
+    "outHour": 18,
+    "outMinute": 10
+  },
+  {
+    "employeeId": "EMP-1005",
+    "weekdayPattern": [
+      "PRESENT",
+      "PARTIAL",
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "ABSENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 15,
+    "outHour": 18,
+    "outMinute": 30
+  },
+  {
+    "employeeId": "EMP-1006",
+    "weekdayPattern": [
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PARTIAL",
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 2,
+    "outHour": 18,
+    "outMinute": 20
+  },
+  {
+    "employeeId": "EMP-1007",
+    "weekdayPattern": [
+      "PRESENT",
+      "PRESENT",
+      "ABSENT",
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "PRESENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 12,
+    "outHour": 17,
+    "outMinute": 50
+  },
+  {
+    "employeeId": "EMP-1008",
+    "weekdayPattern": [
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 20,
+    "outHour": 18,
+    "outMinute": 15
+  },
+  {
+    "employeeId": "EMP-1009",
+    "weekdayPattern": [
+      "WFH",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 5,
+    "outHour": 17,
+    "outMinute": 40
+  },
+  {
+    "employeeId": "EMP-1010",
+    "weekdayPattern": [
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "WFH",
+      "PRESENT",
+      "PRESENT",
+      "PARTIAL",
+      "PRESENT",
+      "PRESENT",
+      "PRESENT"
+    ],
+    "baseInMinute": 9,
+    "outHour": 18,
+    "outMinute": 25
+  }
+]

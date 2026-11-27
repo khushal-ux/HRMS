@@ -1,5 +1,212 @@
 [
-  {"id":"EXP001","categoryId":"CAT001","title":"Client site visit cab","expenseDate":"2026-11-10","currency":"INR","amount":850,"status":"Approved","comment":"Cab to client office"},
-  {"id":"EXP002","categoryId":"CAT002","title":"Team lunch","expenseDate":"2026-11-14","currency":"INR","amount":2400,"status":"Pending","comment":"Lunch with project team"},
-  {"id":"EXP003","categoryId":"CAT004","title":"Notebook and stationery","expenseDate":"2026-11-18","currency":"INR","amount":560,"status":"Rejected","comment":"Duplicate claim"}
+  {
+    "id": "EXP-1001-01",
+    "employeeId": "EMP-1001",
+    "categoryId": "CAT001",
+    "title": "Client site visit cab",
+    "expenseDate": "2026-11-10",
+    "currency": "INR",
+    "amount": 850,
+    "status": "Approved",
+    "comment": "Cab to client office"
+  },
+  {
+    "id": "EXP-1001-02",
+    "employeeId": "EMP-1001",
+    "categoryId": "CAT002",
+    "title": "Team lunch",
+    "expenseDate": "2026-11-14",
+    "currency": "INR",
+    "amount": 2400,
+    "status": "Pending",
+    "comment": "Lunch with project team"
+  },
+  {
+    "id": "EXP-1001-03",
+    "employeeId": "EMP-1001",
+    "categoryId": "CAT004",
+    "title": "Notebook and stationery",
+    "expenseDate": "2026-11-18",
+    "currency": "INR",
+    "amount": 560,
+    "status": "Rejected",
+    "comment": "Duplicate claim"
+  },
+  {
+    "id": "EXP-1002-01",
+    "employeeId": "EMP-1002",
+    "categoryId": "CAT005",
+    "title": "Home broadband reimbursement",
+    "expenseDate": "2026-11-05",
+    "currency": "INR",
+    "amount": 1199,
+    "status": "Approved",
+    "comment": "November plan"
+  },
+  {
+    "id": "EXP-1002-02",
+    "employeeId": "EMP-1002",
+    "categoryId": "CAT001",
+    "title": "Metro and cab - client demo",
+    "expenseDate": "2026-11-17",
+    "currency": "INR",
+    "amount": 640,
+    "status": "Pending",
+    "comment": "Demo at Mohali office"
+  },
+  {
+    "id": "EXP-1003-01",
+    "employeeId": "EMP-1003",
+    "categoryId": "CAT003",
+    "title": "Hotel stay - Bengaluru offsite",
+    "expenseDate": "2026-10-22",
+    "currency": "INR",
+    "amount": 7800,
+    "status": "Approved",
+    "comment": "Two nights"
+  },
+  {
+    "id": "EXP-1003-02",
+    "employeeId": "EMP-1003",
+    "categoryId": "CAT002",
+    "title": "Dinner with vendor",
+    "expenseDate": "2026-11-11",
+    "currency": "INR",
+    "amount": 3100,
+    "status": "Pending",
+    "comment": "Vendor onboarding"
+  },
+  {
+    "id": "EXP-1004-01",
+    "employeeId": "EMP-1004",
+    "categoryId": "CAT004",
+    "title": "Calculator and files",
+    "expenseDate": "2026-11-03",
+    "currency": "INR",
+    "amount": 740,
+    "status": "Approved",
+    "comment": "Finance team supplies"
+  },
+  {
+    "id": "EXP-1005-01",
+    "employeeId": "EMP-1005",
+    "categoryId": "CAT001",
+    "title": "Flight - Mumbai sales visit",
+    "expenseDate": "2026-10-29",
+    "currency": "INR",
+    "amount": 9450,
+    "status": "Approved",
+    "comment": "Return ticket"
+  },
+  {
+    "id": "EXP-1005-02",
+    "employeeId": "EMP-1005",
+    "categoryId": "CAT002",
+    "title": "Client breakfast",
+    "expenseDate": "2026-11-21",
+    "currency": "INR",
+    "amount": 1250,
+    "status": "Pending",
+    "comment": "Prospect meeting"
+  },
+  {
+    "id": "EXP-1005-03",
+    "employeeId": "EMP-1005",
+    "categoryId": "CAT006",
+    "title": "Courier charges",
+    "expenseDate": "2026-11-12",
+    "currency": "INR",
+    "amount": 320,
+    "status": "Rejected",
+    "comment": "Receipt missing"
+  },
+  {
+    "id": "EXP-1006-01",
+    "employeeId": "EMP-1006",
+    "categoryId": "CAT005",
+    "title": "Mobile bill",
+    "expenseDate": "2026-11-07",
+    "currency": "INR",
+    "amount": 699,
+    "status": "Approved",
+    "comment": "Work phone allowance"
+  },
+  {
+    "id": "EXP-1006-02",
+    "employeeId": "EMP-1006",
+    "categoryId": "CAT006",
+    "title": "Online course fee",
+    "expenseDate": "2026-11-15",
+    "currency": "USD",
+    "amount": 49,
+    "exchangeRate": 83.4,
+    "status": "Pending",
+    "comment": "React performance course"
+  },
+  {
+    "id": "EXP-1007-01",
+    "employeeId": "EMP-1007",
+    "categoryId": "CAT004",
+    "title": "Drawing tablet pen nibs",
+    "expenseDate": "2026-11-08",
+    "currency": "INR",
+    "amount": 450,
+    "status": "Pending",
+    "comment": "Design tools"
+  },
+  {
+    "id": "EXP-1008-01",
+    "employeeId": "EMP-1008",
+    "categoryId": "CAT006",
+    "title": "Ad banner printing",
+    "expenseDate": "2026-11-13",
+    "currency": "INR",
+    "amount": 5200,
+    "status": "Approved",
+    "comment": "Marketing campaign"
+  },
+  {
+    "id": "EXP-1008-02",
+    "employeeId": "EMP-1008",
+    "categoryId": "CAT001",
+    "title": "Cab - event venue",
+    "expenseDate": "2026-11-19",
+    "currency": "INR",
+    "amount": 780,
+    "status": "Pending",
+    "comment": "Campaign event"
+  },
+  {
+    "id": "EXP-1009-01",
+    "employeeId": "EMP-1009",
+    "categoryId": "CAT001",
+    "title": "Fuel - warehouse visit",
+    "expenseDate": "2026-11-09",
+    "currency": "INR",
+    "amount": 1500,
+    "status": "Approved",
+    "comment": "Logistics audit"
+  },
+  {
+    "id": "EXP-1010-01",
+    "employeeId": "EMP-1010",
+    "categoryId": "CAT002",
+    "title": "Team refreshments",
+    "expenseDate": "2026-11-16",
+    "currency": "INR",
+    "amount": 980,
+    "status": "Approved",
+    "comment": "Support team meeting"
+  },
+  {
+    "id": "EXP-1010-02",
+    "employeeId": "EMP-1010",
+    "categoryId": "CAT005",
+    "title": "Headset",
+    "expenseDate": "2026-11-20",
+    "currency": "INR",
+    "amount": 2100,
+    "status": "Pending",
+    "comment": "Customer calls"
+  }
 ]

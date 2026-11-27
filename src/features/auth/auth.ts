@@ -1,5 +1,8 @@
 import seedUsers from '../../data/users.json';
+import { readJSON, writeJSON } from '../../utils/storage';
+import { todayISO } from '../../utils/date';
 
+/** The user object exposed to the app. It never contains the password. */
 export interface HrmsUser {
   id: string;
   employeeId: string;
@@ -15,66 +18,105 @@ export interface HrmsUser {
   managerId?: string | null;
   location?: string;
   status: string;
-  password?: string;
 }
 
-const USERS_KEY = 'hrms_users_v1';
-const SESSION_KEY = 'hrms_current_user_v1';
+interface RegisteredUser extends HrmsUser {
+  password: string;
+}
+
+/** Password shared by every seeded demo employee (mock authentication only). */
+export const DEMO_PASSWORD = 'Welcome@123';
+
+const REGISTERED_KEY = 'hrms:v2:registered-users';
+const SESSION_KEY = 'hrms:v2:session';
+const HR_ROLES = ['HR Manager', 'HR Admin'];
+
 const seeded = seedUsers as HrmsUser[];
 
-function readUsers(): HrmsUser[] {
-  try {
-    const stored = localStorage.getItem(USERS_KEY);
-    if (stored) return JSON.parse(stored) as HrmsUser[];
-  } catch { /* fall back to seed data */ }
-  const initial = seeded.map((user) => ({ ...user, password: 'Welcome@123' }));
-  localStorage.setItem(USERS_KEY, JSON.stringify(initial));
-  return initial;
+function readRegistered(): RegisteredUser[] {
+  return readJSON<RegisteredUser[]>(REGISTERED_KEY, []);
 }
 
-function saveUsers(users: HrmsUser[]) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+function toPublicUser(user: HrmsUser): HrmsUser {
+  // Explicit copy so a stored password can never leak into React state.
+  const { id, employeeId, firstName, lastName, email, phone, role, department, designation, employmentType, joiningDate, managerId, location, status } = user;
+  return { id, employeeId, firstName, lastName, email, phone, role, department, designation, employmentType, joiningDate, managerId, location, status };
 }
 
-export function getAllUsers(): HrmsUser[] {
-  return readUsers();
+/** Seeded employees (users.json) plus employees registered in this browser. */
+export function getAllEmployees(): HrmsUser[] {
+  return [...seeded, ...readRegistered()].map(toPublicUser);
+}
+
+export function getDemoAccounts(): HrmsUser[] {
+  return seeded.map(toPublicUser);
+}
+
+export function isHrUser(user: Pick<HrmsUser, 'role'> | null | undefined): boolean {
+  return Boolean(user && HR_ROLES.includes(user.role));
 }
 
 export function getCurrentUser(): HrmsUser | null {
-  try {
-    const session = localStorage.getItem(SESSION_KEY);
-    if (!session) return null;
-    const sessionUser = JSON.parse(session) as HrmsUser;
-    return readUsers().find((user) => user.id === sessionUser.id) ?? null;
-  } catch { return null; }
+  const sessionId = readJSON<string | null>(SESSION_KEY, null);
+  if (!sessionId) return null;
+  const user = getAllEmployees().find((item) => item.id === sessionId);
+  return user && user.status === 'Active' ? user : null;
 }
 
 export function loginUser(email: string, password: string): HrmsUser {
-  const user = readUsers().find((item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.password === password);
+  const normalized = email.trim().toLowerCase();
+  const seededMatch = seeded.find((item) => item.email.toLowerCase() === normalized);
+  const registeredMatch = readRegistered().find((item) => item.email.toLowerCase() === normalized);
+
+  const user = seededMatch
+    ? password === DEMO_PASSWORD ? seededMatch : null
+    : registeredMatch && registeredMatch.password === password ? registeredMatch : null;
+
   if (!user) throw new Error('Email or password is incorrect.');
   if (user.status !== 'Active') throw new Error('This employee account is inactive. Please contact HR.');
-  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  return user;
+  writeJSON(SESSION_KEY, user.id);
+  return toPublicUser(user);
 }
 
-export function registerUser(input: { firstName: string; lastName: string; email: string; password: string; department: string; designation: string }): HrmsUser {
-  const users = readUsers();
-  if (users.some((user) => user.email.toLowerCase() === input.email.trim().toLowerCase())) {
+export function registerUser(input: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  department: string;
+  designation: string;
+}): HrmsUser {
+  const email = input.email.trim().toLowerCase();
+  if (getAllEmployees().some((user) => user.email.toLowerCase() === email)) {
     throw new Error('An account with this email already exists.');
   }
-  const nextNumber = Math.max(1000, ...users.map((user) => Number(user.employeeId.replace(/\D/g, '')) || 0)) + 1;
-  const user: HrmsUser = {
-    id: `USR-${nextNumber}`, employeeId: `EMP-${nextNumber}`,
-    firstName: input.firstName.trim(), lastName: input.lastName.trim(), email: input.email.trim(),
-    role: 'Employee', department: input.department, designation: input.designation,
-    employmentType: 'Full-time', joiningDate: new Date().toISOString().slice(0, 10),
-    managerId: null, location: 'India', status: 'Active', password: input.password,
+  const all = getAllEmployees();
+  const nextNumber = Math.max(1000, ...all.map((user) => Number(user.employeeId.replace(/\D/g, '')) || 0)) + 1;
+  const user: RegisteredUser = {
+    id: `USR-${nextNumber}`,
+    employeeId: `EMP-${nextNumber}`,
+    firstName: input.firstName.trim(),
+    lastName: input.lastName.trim(),
+    email,
+    role: 'Employee',
+    department: input.department,
+    designation: input.designation.trim(),
+    employmentType: 'Full-time',
+    joiningDate: todayISO(),
+    managerId: null,
+    location: 'India',
+    status: 'Active',
+    password: input.password,
   };
-  saveUsers([...users, user]);
-  localStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  return user;
+  writeJSON(REGISTERED_KEY, [...readRegistered(), user]);
+  writeJSON(SESSION_KEY, user.id);
+  return toPublicUser(user);
 }
 
-export function logoutUser() {
-  localStorage.removeItem(SESSION_KEY);
+export function logoutUser(): void {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
 }

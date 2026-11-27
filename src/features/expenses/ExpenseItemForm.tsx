@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { getCategories } from './expensesApi';
-import type { ExpenseCategory } from './types';
+import { useExpenseCategories } from './useExpenses';
+import { todayISO } from '../../utils/date';
+import type { ExpenseInput } from './types';
 
 const expenseSchema = z.object({
   categoryId: z.string().min(1, 'Please select a category'),
@@ -11,7 +11,7 @@ const expenseSchema = z.object({
   expenseDate: z.string().min(1, 'Please select the expense date'),
   currency: z.enum(['INR', 'USD', 'EUR', 'GBP']),
   amount: z.coerce.number().positive('Amount must be greater than zero'),
-  exchangeRate: z.union([z.literal(''), z.coerce.number().positive()]).optional(),
+  exchangeRate: z.union([z.literal(''), z.coerce.number().positive('Exchange rate must be greater than zero')]).optional(),
   comment: z.string().max(500, 'Comment cannot exceed 500 characters').optional(),
 }).superRefine((value, ctx) => {
   if (value.currency !== 'INR' && (value.exchangeRate === '' || value.exchangeRate === undefined)) {
@@ -19,30 +19,40 @@ const expenseSchema = z.object({
   }
 });
 
-export type ExpenseFormValues = z.infer<typeof expenseSchema>;
+type ExpenseFormInput = z.input<typeof expenseSchema>;
+export type ExpenseFormValues = z.output<typeof expenseSchema>;
 
 interface ExpenseItemFormProps {
-  onSubmit?: (values: ExpenseFormValues) => void | Promise<void>;
+  onSubmit?: (values: ExpenseFormValues) => void | Promise<unknown>;
+  initialValues?: Partial<ExpenseInput>;
+  submitLabel?: string;
 }
 
 const fieldClass = 'mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100';
 const labelClass = 'block text-sm font-medium text-slate-700';
 
-export default function ExpenseItemForm({ onSubmit }: ExpenseItemFormProps) {
-  const [categories, setCategories] = useState<ExpenseCategory[]>([]);
-  const [categoryError, setCategoryError] = useState('');
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<ExpenseFormValues>({
+export default function ExpenseItemForm({ onSubmit, initialValues, submitLabel = 'Save expense' }: ExpenseItemFormProps) {
+  const categoryQuery = useExpenseCategories();
+  const categories = categoryQuery.data ?? [];
+  const categoryError = categoryQuery.isError ? 'Could not load categories. Please try again later.' : '';
+  const emptyValues = () => ({ categoryId: initialValues?.categoryId ?? '', title: initialValues?.title ?? '', currency: initialValues?.currency ?? 'INR' as const, expenseDate: initialValues?.expenseDate ?? todayISO(), amount: initialValues?.amount, exchangeRate: initialValues?.exchangeRate ?? '' as const, comment: initialValues?.comment ?? '' });
+  const { register, handleSubmit, watch, reset, formState: { errors, isSubmitting } } = useForm<ExpenseFormInput, unknown, ExpenseFormValues>({
     resolver: zodResolver(expenseSchema),
-    defaultValues: { currency: 'INR', expenseDate: new Date().toISOString().slice(0, 10), exchangeRate: '', comment: '' },
+    defaultValues: emptyValues(),
   });
   const currency = watch('currency');
 
-  useEffect(() => {
-    getCategories().then(setCategories).catch(() => setCategoryError('Could not load categories. Please try again later.'));
-  }, []);
+  async function submit(values: ExpenseFormValues) {
+    try {
+      await onSubmit?.(values);
+      reset(emptyValues());
+    } catch {
+      /* the parent shows the error */
+    }
+  }
 
   return (
-    <form onSubmit={handleSubmit(async (values) => onSubmit?.(values))} className="space-y-5">
+    <form onSubmit={handleSubmit(submit)} className="space-y-5" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="categoryId">Category</label>
@@ -87,7 +97,7 @@ export default function ExpenseItemForm({ onSubmit }: ExpenseItemFormProps) {
       </div>
       <div className="flex justify-end">
         <button type="submit" disabled={isSubmitting} className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
-          {isSubmitting ? 'Saving...' : 'Save expense'}
+          {isSubmitting ? 'Saving...' : submitLabel}
         </button>
       </div>
     </form>

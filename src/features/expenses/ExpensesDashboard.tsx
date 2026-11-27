@@ -1,53 +1,79 @@
-import { useEffect, useState } from 'react';
-import { Receipt, Plus } from 'lucide-react';
-import HRMSLayout from '../../components/HRMSLayout';
+import { useState } from 'react';
+import { Plus, Receipt } from 'lucide-react';
 import ExpenseItemForm, { type ExpenseFormValues } from './ExpenseItemForm';
-import { createExpense, getExpenses } from './expensesApi';
-import type { Expense } from './types';
-import type { HrmsUser } from '../auth/auth';
+import ExpenseItemsTable from './ExpenseItemsTable';
+import ExpenseItemCard from './ExpenseItemCard';
+import { useCreateExpense, useDeleteExpense, useExpenseCategories, useExpenses, useUpdateExpense } from './useExpenses';
+import { amountInInr } from './expenseStore';
+import type { Expense, ExpenseStatus } from './types';
 
 type ExpenseTab = 'My Expenses' | 'Claims' | 'Advances';
+type FormState = { mode: 'create' } | { mode: 'edit'; expense: Expense } | null;
+const statuses: ExpenseStatus[] = ['Draft', 'Pending', 'Approved', 'Rejected'];
+const inr = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
-export default function ExpensesDashboard({ user, onLogout }: { user: HrmsUser; onLogout: () => void }) {
+export default function ExpensesDashboard() {
   const [activeTab, setActiveTab] = useState<ExpenseTab>('My Expenses');
-  const [showForm, setShowForm] = useState(false);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [error, setError] = useState('');
+  const [form, setForm] = useState<FormState>(null);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<ExpenseStatus | 'all'>('all');
+  const [categoryId, setCategoryId] = useState('all');
+  const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null);
+  const expensesQuery = useExpenses({ search, status, categoryId });
+  const categoriesQuery = useExpenseCategories();
+  const create = useCreateExpense();
+  const update = useUpdateExpense();
+  const remove = useDeleteExpense();
+  const expenses = expensesQuery.data ?? [];
+  const categories = categoriesQuery.data ?? [];
 
-  useEffect(() => {
-    getExpenses().then(setExpenses).catch(() => setError('Unable to load expenses. Check that the API server is running.'));
-  }, []);
-
-  async function handleCreate(values: ExpenseFormValues) {
-    try {
-      const created = await createExpense({ ...values, amount: Number(values.amount), exchangeRate: values.exchangeRate === '' ? undefined : Number(values.exchangeRate) });
-      setExpenses((current) => [created, ...current]);
-      setShowForm(false);
-      setError('');
-    } catch {
-      setError('Expense could not be saved. Please try again.');
-    }
+  async function handleSave(values: ExpenseFormValues) {
+    const payload = { ...values, amount: Number(values.amount), exchangeRate: values.exchangeRate === '' || values.exchangeRate === undefined ? undefined : Number(values.exchangeRate) };
+    if (form?.mode === 'edit') await update.mutateAsync({ id: form.expense.id, payload });
+    else await create.mutateAsync(payload);
+    setForm(null);
   }
 
-  return (
-    <HRMSLayout activePath="/expenses" section="Workspace" pageName="Expenses" userName={`${user.firstName} ${user.lastName}`} userRole={user.role} onLogout={onLogout}>
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h1 className="text-2xl font-bold text-slate-900">Expenses</h1><p className="mt-1 text-sm text-slate-500">Track and manage your expense submissions</p></div>
-          <button onClick={() => setShowForm((value) => !value)} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"><Plus size={17} /> New expense</button>
+  async function confirmDelete() {
+    if (!expenseToDelete) return;
+    await remove.mutateAsync(expenseToDelete.id);
+    setExpenseToDelete(null);
+  }
+
+  const totalFor = (target: ExpenseStatus) => expenses.filter((item) => (item.status ?? 'Pending') === target).reduce((sum, item) => sum + amountInInr(item), 0);
+  const error = expensesQuery.isError || categoriesQuery.isError
+    ? 'Unable to load expenses or categories. Please try again later.'
+    : create.isError || update.isError ? ((create.error || update.error)?.message || 'Expense could not be saved.')
+    : remove.isError ? (remove.error?.message || 'Expense could not be deleted.') : '';
+
+  return <div className="mx-auto max-w-6xl space-y-6">
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold text-slate-900">Expenses</h1><p className="mt-1 text-sm text-slate-500">Track and manage your expense submissions</p></div>
+      <button type="button" onClick={() => setForm({ mode: 'create' })} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"><Plus size={17} /> New expense</button>
+    </div>
+
+    <div className="grid gap-4 sm:grid-cols-3">{(['Pending', 'Approved', 'Rejected'] as ExpenseStatus[]).map((item) => <div key={item} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p className="text-xs font-medium text-slate-500">{item} (in INR)</p><p className="mt-1 text-xl font-bold text-slate-900">{inr(totalFor(item))}</p></div>)}</div>
+    <div className="flex gap-1 border-b border-slate-200">{(['My Expenses', 'Claims', 'Advances'] as ExpenseTab[]).map((tab) => <button key={tab} onClick={() => setActiveTab(tab)} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeTab === tab ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>{tab}</button>)}</div>
+    {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+
+    {activeTab === 'My Expenses' ? <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><h2 className="font-semibold text-slate-900">Your expenses</h2>
+        <div className="flex flex-wrap gap-2"><input aria-label="Search expenses" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title..." className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <select aria-label="Filter by category" value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="all">All categories</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
+          <select aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value as ExpenseStatus | 'all')} className="rounded-lg border border-slate-300 px-3 py-2 text-sm"><option value="all">All statuses</option>{statuses.map((item) => <option key={item} value={item}>{item}</option>)}</select>
         </div>
-        <div className="flex gap-1 border-b border-slate-200">
-          {(['My Expenses', 'Claims', 'Advances'] as ExpenseTab[]).map((tab) => <button key={tab} onClick={() => setActiveTab(tab)} className={`border-b-2 px-4 py-3 text-sm font-medium ${activeTab === tab ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>{tab}</button>)}
-        </div>
-        {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
-        {showForm && <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="mb-5 text-lg font-semibold text-slate-900">Submit an expense</h2><ExpenseItemForm onSubmit={handleCreate} /></section>}
-        {activeTab === 'My Expenses' ? (
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 px-5 py-4"><h2 className="font-semibold text-slate-900">Recent expenses</h2></div>
-            {expenses.length ? <div className="divide-y divide-slate-100">{expenses.map((expense) => <div key={expense.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div><p className="font-medium text-slate-800">{expense.title}</p><p className="mt-1 text-xs text-slate-500">{expense.expenseDate} · {expense.currency}</p></div><div className="text-right"><p className="font-semibold text-slate-900">{expense.currency} {expense.amount.toLocaleString()}</p><p className="text-xs text-slate-500">{expense.status ?? 'Submitted'}</p></div></div>)}</div> : <div className="px-5 py-12 text-center"><Receipt className="mx-auto text-slate-300" size={32} /><p className="mt-3 text-sm font-medium text-slate-700">No expenses yet</p><p className="mt-1 text-sm text-slate-500">Your submitted expenses will appear here.</p></div>}
-          </section>
-        ) : <section className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center"><p className="font-medium text-slate-700">{activeTab} are coming soon</p><p className="mt-1 text-sm text-slate-500">This section is ready for the next development step.</p></section>}
       </div>
-    </HRMSLayout>
-  );
+      {expensesQuery.isLoading || categoriesQuery.isLoading ? <p className="px-5 py-8 text-center text-sm text-slate-500">Loading your expenses...</p>
+      : expenses.length === 0 ? <div className="px-5 py-12 text-center"><Receipt className="mx-auto text-slate-300" size={32} /><p className="mt-3 text-sm font-medium text-slate-700">No expenses found</p><p className="mt-1 text-sm text-slate-500">Try changing the filters or add a new expense.</p></div>
+      : <><div className="hidden md:block"><ExpenseItemsTable expenses={expenses} categories={categories} onEdit={(expense) => setForm({ mode: 'edit', expense })} onDelete={setExpenseToDelete} /></div>
+        <div className="space-y-3 p-4 md:hidden">{expenses.map((expense) => <ExpenseItemCard key={expense.id} expense={expense} category={categories.find((item) => item.id === expense.categoryId)} onEdit={(selected) => setForm({ mode: 'edit', expense: selected })} onDelete={setExpenseToDelete} />)}</div></>}
+    </section> : <section className="rounded-xl border border-slate-200 bg-white px-5 py-12 text-center"><p className="font-medium text-slate-700">{activeTab} are coming soon</p><p className="mt-1 text-sm text-slate-500">This section is ready for the next development step.</p></section>}
+
+    {form && <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-900/40 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setForm(null); }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="expense-form-title" className="my-8 w-full max-w-3xl rounded-xl bg-white p-5 shadow-xl sm:p-7"><div className="mb-5 flex items-center justify-between"><h2 id="expense-form-title" className="text-lg font-semibold text-slate-900">{form.mode === 'edit' ? 'Edit expense' : 'Submit an expense'}</h2><button type="button" onClick={() => setForm(null)} className="text-sm text-slate-500 hover:text-slate-800">Close</button></div>
+        <ExpenseItemForm key={form.mode === 'edit' ? form.expense.id : 'new'} initialValues={form.mode === 'edit' ? form.expense : undefined} submitLabel={form.mode === 'edit' ? 'Update expense' : 'Save expense'} onSubmit={handleSave} />
+      </section>
+    </div>}
+
+    {expenseToDelete && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"><section role="alertdialog" aria-modal="true" aria-labelledby="delete-expense-title" className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"><h2 id="delete-expense-title" className="text-lg font-semibold text-slate-900">Delete expense?</h2><p className="mt-2 text-sm text-slate-600">Delete “{expenseToDelete.title}”? This action cannot be undone.</p>{remove.isError && <p role="alert" className="mt-3 text-sm text-rose-700">{remove.error?.message || 'Expense could not be deleted.'}</p>}<div className="mt-6 flex justify-end gap-2"><button type="button" onClick={() => { setExpenseToDelete(null); remove.reset(); }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">Cancel</button><button type="button" disabled={remove.isPending} onClick={() => void confirmDelete()} className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{remove.isPending ? 'Deleting...' : 'Delete'}</button></div></section></div>}
+  </div>;
 }

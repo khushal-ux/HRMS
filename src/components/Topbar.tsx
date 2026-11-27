@@ -1,4 +1,3 @@
-import React from 'react';
 import { Bell, ChevronDown, LogOut } from 'lucide-react';
 
 export interface TopbarProps { section?: string; pageName?: string; userName?: string; userRole?: string; onLogout?: () => void; }

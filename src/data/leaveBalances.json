@@ -1,5 +1,55 @@
-[
-  {"leaveTypeId":"LT001","leaveTypeName":"Casual Leave","balanceRemaining":8,"accrued":12,"used":4},
-  {"leaveTypeId":"LT002","leaveTypeName":"Sick Leave","balanceRemaining":6,"accrued":8,"used":2},
-  {"leaveTypeId":"LT003","leaveTypeName":"Earned Leave","balanceRemaining":15,"accrued":20,"used":5}
-]
+{
+  "_comment": "Annual entitlement (accrued days) per employee and leave type. Used/pending/remaining are calculated from that employee's leave history.",
+  "entitlements": {
+    "EMP-1001": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 20
+    },
+    "EMP-1002": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 18
+    },
+    "EMP-1003": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 16
+    },
+    "EMP-1004": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 14
+    },
+    "EMP-1005": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 12
+    },
+    "EMP-1006": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 22
+    },
+    "EMP-1007": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 12
+    },
+    "EMP-1008": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 15
+    },
+    "EMP-1009": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 12
+    },
+    "EMP-1010": {
+      "LT001": 12,
+      "LT002": 8,
+      "LT003": 17
+    }
+  }
+}

@@ -1,75 +1,62 @@
-# React + TypeScript + Vite
+# HRMS Frontend (React + TypeScript + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Employee self-service HRMS: **Attendance, Leave and Expenses**, all driven by per-employee mock data
+that lives in `src/data/*.json` and in the browser's `localStorage`. No backend is needed to run it.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env     # VITE_USE_MOCK_DATA=true by default
+npm run dev              # http://localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Demo accounts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Pick any employee on the login page (all use the password `Welcome@123`).
+`aarav.sharma@example.com` is the **HR Manager** (can review everyone's attendance); everyone else is a
+regular employee who only ever sees their own data. You can also create a new employee with **New employee**.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## How user-specific data works
 
-```
+| Layer | What it does |
+| --- | --- |
+| `features/auth/auth.ts` | Login/registration. Session stores only the user id (never the password). |
+| `context/AuthProvider.tsx` + `hooks/useAuth.ts` | Gives every page the signed-in `user`. Clears the React Query cache on login/logout. |
+| `features/*/…Store.ts` | Mock persistence. Each employee has their own record: `hrms:v2:<module>:<employeeId>`. |
+| `features/*/…Api.ts` | Async API. Takes the `employeeId`; a real backend identifies the employee from the auth token. |
+| `features/*/use…ts` | React Query hooks. **The employeeId is part of every query key.** |
+
+Everything is keyed by **`employeeId`** (e.g. `EMP-1002`).
+
+### Seed data (src/data)
+
+| File | Content |
+| --- | --- |
+| `users.json` | The 10 demo employees (role, department, manager, joining date) |
+| `leaveTypes.json` / `leaveBalances.json` | Leave types and each employee's yearly entitlement |
+| `leaveHistory.json` | Leave applications, each with an `employeeId` |
+| `expenses.json` / `expenseCategories.json` | Expense claims, each with an `employeeId` |
+| `attendanceProfiles.json` | Per-employee working pattern used to generate past attendance |
+| `partialDayRequests.json` / `regularizationRequests.json` | Attendance requests (`employee_id`) |
+| `holidays.json` | Company holidays (sample dates) |
+
+Leave balances are **calculated** (entitlement − approved days − pending days) from that employee's own leave history,
+so they can never get out of sync. Attendance for past days is generated from the profile; real clock-ins/requests
+are saved per employee and always win over generated history. Approved leave shows as *On leave* in the calendar.
+
+## Switching to a real backend
+
+Set `VITE_USE_MOCK_DATA=false` and `VITE_API_BASE_URL=<your API>` in `.env`. The `…Api.ts` files already contain the
+Axios calls (starter contracts - align paths/DTOs with your backend). Attendance still uses the mock store only.
+The backend must authenticate each request and enforce ownership server-side.
+
+## Reset demo data
+
+Browser console: `Object.keys(localStorage).filter(k => k.startsWith('hrms:')).forEach(k => localStorage.removeItem(k)); location.reload()`
+
+## Limitations (mock only)
+
+- Passwords of newly registered employees are kept in `localStorage` in plain text. Never use real passwords.
+- There is no approval workflow yet: submitted leave/expense/attendance requests stay *Pending*.
+- Data lives in one browser and is not shared between devices.

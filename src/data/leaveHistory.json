@@ -1,5 +1,164 @@
 [
-  {"id":"LA001","leaveTypeId":"LT001","startDate":"2026-01-12","endDate":"2026-01-13","reason":"Personal work","status":"Approved"},
-  {"id":"LA002","leaveTypeId":"LT002","startDate":"2026-03-04","endDate":"2026-03-04","reason":"Not feeling well","status":"Approved"},
-  {"id":"LA003","leaveTypeId":"LT003","startDate":"2026-12-14","endDate":"2026-12-16","reason":"Family trip","status":"Pending"}
+  {
+    "id": "LA-1001-01",
+    "employeeId": "EMP-1001",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-01-12",
+    "endDate": "2026-01-13",
+    "reason": "Personal work",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1001-02",
+    "employeeId": "EMP-1001",
+    "leaveTypeId": "LT002",
+    "startDate": "2026-03-04",
+    "endDate": "2026-03-04",
+    "reason": "Not feeling well",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1001-03",
+    "employeeId": "EMP-1001",
+    "leaveTypeId": "LT003",
+    "startDate": "2026-12-14",
+    "endDate": "2026-12-16",
+    "reason": "Family trip",
+    "status": "Pending"
+  },
+  {
+    "id": "LA-1002-01",
+    "employeeId": "EMP-1002",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-02-09",
+    "endDate": "2026-02-09",
+    "reason": "Bank and documentation work",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1002-02",
+    "employeeId": "EMP-1002",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-11-12",
+    "endDate": "2026-11-13",
+    "reason": "Cousin's engagement ceremony",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1003-01",
+    "employeeId": "EMP-1003",
+    "leaveTypeId": "LT002",
+    "startDate": "2026-10-15",
+    "endDate": "2026-10-16",
+    "reason": "Viral fever",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1003-02",
+    "employeeId": "EMP-1003",
+    "leaveTypeId": "LT003",
+    "startDate": "2026-12-21",
+    "endDate": "2026-12-24",
+    "reason": "Year-end vacation",
+    "status": "Pending"
+  },
+  {
+    "id": "LA-1004-01",
+    "employeeId": "EMP-1004",
+    "leaveTypeId": "LT003",
+    "startDate": "2026-05-18",
+    "endDate": "2026-05-22",
+    "reason": "Family vacation",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1004-02",
+    "employeeId": "EMP-1004",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-11-19",
+    "endDate": "2026-11-19",
+    "reason": "Passport appointment",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1005-01",
+    "employeeId": "EMP-1005",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-04-06",
+    "endDate": "2026-04-06",
+    "reason": "Personal errand",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1005-02",
+    "employeeId": "EMP-1005",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-11-20",
+    "endDate": "2026-11-20",
+    "reason": "Short weekend trip",
+    "status": "Rejected"
+  },
+  {
+    "id": "LA-1006-01",
+    "employeeId": "EMP-1006",
+    "leaveTypeId": "LT002",
+    "startDate": "2026-06-10",
+    "endDate": "2026-06-11",
+    "reason": "Dental surgery recovery",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1006-02",
+    "employeeId": "EMP-1006",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-12-04",
+    "endDate": "2026-12-04",
+    "reason": "House shifting",
+    "status": "Pending"
+  },
+  {
+    "id": "LA-1007-01",
+    "employeeId": "EMP-1007",
+    "leaveTypeId": "LT003",
+    "startDate": "2026-08-03",
+    "endDate": "2026-08-07",
+    "reason": "Trek with friends",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1008-01",
+    "employeeId": "EMP-1008",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-11-09",
+    "endDate": "2026-11-09",
+    "reason": "Sibling's convocation",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1009-01",
+    "employeeId": "EMP-1009",
+    "leaveTypeId": "LT002",
+    "startDate": "2026-09-21",
+    "endDate": "2026-09-21",
+    "reason": "Migraine",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1010-01",
+    "employeeId": "EMP-1010",
+    "leaveTypeId": "LT001",
+    "startDate": "2026-10-26",
+    "endDate": "2026-10-27",
+    "reason": "Family function",
+    "status": "Approved"
+  },
+  {
+    "id": "LA-1010-02",
+    "employeeId": "EMP-1010",
+    "leaveTypeId": "LT003",
+    "startDate": "2026-12-28",
+    "endDate": "2026-12-31",
+    "reason": "Year-end break",
+    "status": "Pending"
+  }
 ]

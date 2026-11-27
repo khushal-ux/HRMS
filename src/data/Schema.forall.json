@@ -1,0 +1,460 @@
+{
+  "onboarding_tasks": [
+    {
+      "id": "onb-1001-01",
+      "employee_id": "EMP-1001",
+      "title": "Upload government ID and tax forms",
+      "category": "DOCUMENTS",
+      "due_date": "2026-11-02",
+      "status": "COMPLETED",
+      "completed_at": "2026-11-01T14:20:00+05:30"
+    },
+    {
+      "id": "onb-1002-01",
+      "employee_id": "EMP-1002",
+      "title": "Configure Git, Docker, and local dev environment",
+      "category": "IT_SETUP",
+      "due_date": "2026-11-04",
+      "status": "COMPLETED",
+      "completed_at": "2026-11-03T16:45:00+05:30"
+    },
+    {
+      "id": "onb-1003-01",
+      "employee_id": "EMP-1003",
+      "title": "Sign information security and code of conduct policy",
+      "category": "POLICY",
+      "due_date": "2026-11-05",
+      "status": "COMPLETED",
+      "completed_at": "2026-11-04T11:10:00+05:30"
+    },
+    {
+      "id": "onb-1004-01",
+      "employee_id": "EMP-1004",
+      "title": "Attend design system and product walkthrough",
+      "category": "ORIENTATION",
+      "due_date": "2026-11-06",
+      "status": "IN_PROGRESS",
+      "completed_at": null
+    },
+    {
+      "id": "onb-1005-01",
+      "employee_id": "EMP-1005",
+      "title": "Complete SOP and shift attendance briefing",
+      "category": "ORIENTATION",
+      "due_date": "2026-11-08",
+      "status": "COMPLETED",
+      "completed_at": "2026-11-07T15:00:00+05:30"
+    },
+    {
+      "id": "onb-1006-01",
+      "employee_id": "EMP-1006",
+      "title": "Set up Jira, analytics, and roadmap workspace access",
+      "category": "IT_SETUP",
+      "due_date": "2026-11-10",
+      "status": "IN_PROGRESS",
+      "completed_at": null
+    },
+    {
+      "id": "onb-1007-01",
+      "employee_id": "EMP-1007",
+      "title": "Submit bank account and emergency contact details",
+      "category": "DOCUMENTS",
+      "due_date": "2026-11-12",
+      "status": "COMPLETED",
+      "completed_at": "2026-11-11T10:30:00+05:30"
+    },
+    {
+      "id": "onb-1008-01",
+      "employee_id": "EMP-1008",
+      "title": "Review expense reimbursement and payroll guidelines",
+      "category": "POLICY",
+      "due_date": "2026-11-15",
+      "status": "PENDING",
+      "completed_at": null
+    },
+    {
+      "id": "onb-1009-01",
+      "employee_id": "EMP-1009",
+      "title": "Complete engineering architecture and sprint handoff",
+      "category": "ORIENTATION",
+      "due_date": "2026-11-18",
+      "status": "COMPLETED",
+      "completed_at": "2026-11-17T17:15:00+05:30"
+    },
+    {
+      "id": "onb-1010-01",
+      "employee_id": "EMP-1010",
+      "title": "Finalize HR directory and compliance checklist",
+      "category": "DOCUMENTS",
+      "due_date": "2026-11-20",
+      "status": "COMPLETED",
+      "completed_at": "2026-11-19T13:05:00+05:30"
+    }
+  ],
+  "expense_claims": [
+    {
+      "id": "exp-1001-01",
+      "employee_id": "EMP-1001",
+      "claim_date": "2026-11-10",
+      "category": "EQUIPMENT",
+      "amount": 1850,
+      "currency": "INR",
+      "description": "USB-C multiport hub and ergonomic laptop stand",
+      "status": "APPROVED",
+      "reviewed_by": "EMP-1010",
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1002-01",
+      "employee_id": "EMP-1002",
+      "claim_date": "2026-11-12",
+      "category": "TRAVEL",
+      "amount": 920,
+      "currency": "INR",
+      "description": "Cab fare for client site integration review",
+      "status": "SUBMITTED",
+      "reviewed_by": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1003-01",
+      "employee_id": "EMP-1003",
+      "claim_date": "2026-11-14",
+      "category": "MEALS",
+      "amount": 640,
+      "currency": "INR",
+      "description": "Team working lunch during release verification",
+      "status": "REIMBURSED",
+      "reviewed_by": "EMP-1010",
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1004-01",
+      "employee_id": "EMP-1004",
+      "claim_date": "2026-11-16",
+      "category": "ACCOMMODATION",
+      "amount": 4200,
+      "currency": "INR",
+      "description": "One-night hotel stay for workshop facilitation",
+      "status": "REJECTED",
+      "reviewed_by": "EMP-1010",
+      "rejection_reason": "Missing itemized GST invoice from hotel"
+    },
+    {
+      "id": "exp-1005-01",
+      "employee_id": "EMP-1005",
+      "claim_date": "2026-11-17",
+      "category": "TRAVEL",
+      "amount": 750,
+      "currency": "INR",
+      "description": "Local transit for warehouse inventory audit",
+      "status": "APPROVED",
+      "reviewed_by": "EMP-1010",
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1006-01",
+      "employee_id": "EMP-1006",
+      "claim_date": "2026-11-18",
+      "category": "MEALS",
+      "amount": 510,
+      "currency": "INR",
+      "description": "Stakeholder discovery meeting refreshments",
+      "status": "DRAFT",
+      "reviewed_by": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1007-01",
+      "employee_id": "EMP-1007",
+      "claim_date": "2026-11-19",
+      "category": "OTHER",
+      "amount": 450,
+      "currency": "INR",
+      "description": "Courier charge for returning hardware kit",
+      "status": "SUBMITTED",
+      "reviewed_by": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1008-01",
+      "employee_id": "EMP-1008",
+      "claim_date": "2026-11-21",
+      "category": "EQUIPMENT",
+      "amount": 1290,
+      "currency": "INR",
+      "description": "Wireless keyboard for accounting workstation",
+      "status": "REIMBURSED",
+      "reviewed_by": "EMP-1010",
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1009-01",
+      "employee_id": "EMP-1009",
+      "claim_date": "2026-11-23",
+      "category": "TRAVEL",
+      "amount": 1480,
+      "currency": "INR",
+      "description": "Intercity travel for architecture sync",
+      "status": "APPROVED",
+      "reviewed_by": "EMP-1010",
+      "rejection_reason": null
+    },
+    {
+      "id": "exp-1010-01",
+      "employee_id": "EMP-1010",
+      "claim_date": "2026-11-24",
+      "category": "MEALS",
+      "amount": 880,
+      "currency": "INR",
+      "description": "Candidate interview panel lunch snacks",
+      "status": "SUBMITTED",
+      "reviewed_by": null,
+      "rejection_reason": null
+    }
+  ],
+  "assets": [
+    {
+      "id": "ast-1001",
+      "asset_tag": "AST-LAP-101",
+      "asset_type": "LAPTOP",
+      "model": "MacBook Air M3 13-inch",
+      "serial_number": "C02ZL19AMD6R",
+      "assigned_to_employee_id": "EMP-1001",
+      "assigned_date": "2026-11-01",
+      "returned_date": null,
+      "condition": "NEW",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1002",
+      "asset_tag": "AST-LAP-102",
+      "asset_type": "LAPTOP",
+      "model": "ThinkPad X1 Carbon Gen 11",
+      "serial_number": "PF-48A91K",
+      "assigned_to_employee_id": "EMP-1002",
+      "assigned_date": "2026-11-02",
+      "returned_date": null,
+      "condition": "GOOD",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1003",
+      "asset_tag": "AST-MON-103",
+      "asset_type": "MONITOR",
+      "model": "Dell 24 FHD IPS Monitor",
+      "serial_number": "CN-09V21M-72872",
+      "assigned_to_employee_id": "EMP-1003",
+      "assigned_date": "2026-11-03",
+      "returned_date": null,
+      "condition": "GOOD",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1004",
+      "asset_tag": "AST-LAP-104",
+      "asset_type": "LAPTOP",
+      "model": "MacBook Pro 14-inch M3",
+      "serial_number": "C02YM44HMD6T",
+      "assigned_to_employee_id": "EMP-1004",
+      "assigned_date": "2026-11-04",
+      "returned_date": null,
+      "condition": "NEW",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1005",
+      "asset_tag": "AST-CRD-105",
+      "asset_type": "ACCESS_CARD",
+      "model": "RFID Office Smart Badge",
+      "serial_number": "RFID-004812",
+      "assigned_to_employee_id": "EMP-1005",
+      "assigned_date": "2026-11-05",
+      "returned_date": null,
+      "condition": "NEW",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1006",
+      "asset_tag": "AST-LAP-106",
+      "asset_type": "LAPTOP",
+      "model": "HP EliteBook 840 G10",
+      "serial_number": "5CG3182T9P",
+      "assigned_to_employee_id": "EMP-1006",
+      "assigned_date": "2026-11-06",
+      "returned_date": null,
+      "condition": "GOOD",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1007",
+      "asset_tag": "AST-KBM-107",
+      "asset_type": "KEYBOARD_MOUSE",
+      "model": "Logitech MK540 Wireless Combo",
+      "serial_number": "LOG-778210",
+      "assigned_to_employee_id": "EMP-1007",
+      "assigned_date": "2026-11-07",
+      "returned_date": null,
+      "condition": "FAIR",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1008",
+      "asset_tag": "AST-MON-108",
+      "asset_type": "MONITOR",
+      "model": "LG 27 IPS QHD Display",
+      "serial_number": "208MXKP99104",
+      "assigned_to_employee_id": "EMP-1008",
+      "assigned_date": "2026-11-08",
+      "returned_date": null,
+      "condition": "GOOD",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1009",
+      "asset_tag": "AST-LAP-109",
+      "asset_type": "LAPTOP",
+      "model": "MacBook Pro 14-inch M3 Pro",
+      "serial_number": "C02ZN88KMD6W",
+      "assigned_to_employee_id": "EMP-1009",
+      "assigned_date": "2026-11-09",
+      "returned_date": null,
+      "condition": "NEW",
+      "status": "ASSIGNED"
+    },
+    {
+      "id": "ast-1010",
+      "asset_tag": "AST-PHN-110",
+      "asset_type": "PHONE",
+      "model": "Pixel 8a Corporate Handset",
+      "serial_number": "PIX-9930124",
+      "assigned_to_employee_id": "EMP-1010",
+      "assigned_date": "2026-11-10",
+      "returned_date": null,
+      "condition": "GOOD",
+      "status": "ASSIGNED"
+    }
+  ],
+  "leave_requests": [
+    {
+      "id": "lev-1001-01",
+      "employee_id": "EMP-1001",
+      "leave_type": "CASUAL",
+      "start_date": "2026-11-12",
+      "end_date": "2026-11-12",
+      "days_count": 1,
+      "reason": "Personal errand and bank verification",
+      "status": "APPROVED",
+      "approved_by": "EMP-1009",
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1002-01",
+      "employee_id": "EMP-1002",
+      "leave_type": "SICK",
+      "start_date": "2026-11-13",
+      "end_date": "2026-11-13",
+      "days_count": 1,
+      "reason": "Seasonal fever and rest advised",
+      "status": "APPROVED",
+      "approved_by": "EMP-1009",
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1003-01",
+      "employee_id": "EMP-1003",
+      "leave_type": "EARNED",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-04",
+      "days_count": 3,
+      "reason": "Planned family trip out of town",
+      "status": "PENDING",
+      "approved_by": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1004-01",
+      "employee_id": "EMP-1004",
+      "leave_type": "CASUAL",
+      "start_date": "2026-11-18",
+      "end_date": "2026-11-19",
+      "days_count": 2,
+      "reason": "Attending cousin wedding ceremony",
+      "status": "APPROVED",
+      "approved_by": "EMP-1009",
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1005-01",
+      "employee_id": "EMP-1005",
+      "leave_type": "SICK",
+      "start_date": "2026-11-20",
+      "end_date": "2026-11-20",
+      "days_count": 0.5,
+      "reason": "Dental checkup in the morning",
+      "status": "APPROVED",
+      "approved_by": "EMP-1010",
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1006-01",
+      "employee_id": "EMP-1006",
+      "leave_type": "EARNED",
+      "start_date": "2026-12-10",
+      "end_date": "2026-12-11",
+      "days_count": 2,
+      "reason": "Year-end personal travel plans",
+      "status": "PENDING",
+      "approved_by": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1007-01",
+      "employee_id": "EMP-1007",
+      "leave_type": "UNPAID",
+      "start_date": "2026-11-15",
+      "end_date": "2026-11-15",
+      "days_count": 1,
+      "reason": "Exhausted casual balance for urgent home work",
+      "status": "REJECTED",
+      "approved_by": "EMP-1010",
+      "rejection_reason": "Peak support ticket queue day; reschedule to next week"
+    },
+    {
+      "id": "lev-1008-01",
+      "employee_id": "EMP-1008",
+      "leave_type": "CASUAL",
+      "start_date": "2026-11-23",
+      "end_date": "2026-11-23",
+      "days_count": 1,
+      "reason": "Property registration appointment",
+      "status": "APPROVED",
+      "approved_by": "EMP-1010",
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1009-01",
+      "employee_id": "EMP-1009",
+      "leave_type": "EARNED",
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-16",
+      "days_count": 3,
+      "reason": "Annual vacation with family",
+      "status": "PENDING",
+      "approved_by": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "lev-1010-01",
+      "employee_id": "EMP-1010",
+      "leave_type": "SICK",
+      "start_date": "2026-11-11",
+      "end_date": "2026-11-11",
+      "days_count": 1,
+      "reason": "Migraine and medical rest",
+      "status": "APPROVED",
+      "approved_by": "EMP-1010",
+      "rejection_reason": null
+    }
+  ]
+}

@@ -1,14 +1,23 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import Sidebar from './Sidebar';
-import Topbar, { type TopbarProps } from './Topbar';
+import Topbar from './Topbar';
+import { useAuth } from '../hooks/useAuth';
 
-export interface HRMSLayoutProps extends TopbarProps { activePath?: string; children?: React.ReactNode; onLogout?: () => void; }
-export default function HRMSLayout({ activePath = '/attendance', section = 'Workspace', pageName = 'Overview', userName = 'Alex Morgan', userRole = 'HR Manager', children, onLogout }: HRMSLayoutProps) {
+export interface HRMSLayoutProps {
+  activePath?: string;
+  section?: string;
+  pageName?: string;
+  children?: ReactNode;
+}
+
+export default function HRMSLayout({ activePath = '/', section = 'Workspace', pageName = 'Overview', children }: HRMSLayoutProps) {
+  const { user, logout } = useAuth();
+  const userName = `${user.firstName} ${user.lastName}`;
   return (
     <div className="min-h-screen bg-slate-50">
-      <Sidebar activePath={activePath} />
+      <Sidebar activePath={activePath} userName={userName} userSubtitle={user.designation} />
       <div className="ml-60 flex min-h-screen flex-col max-md:ml-16">
-        <Topbar section={section} pageName={pageName} userName={userName} userRole={userRole} onLogout={onLogout} />
+        <Topbar section={section} pageName={pageName} userName={userName} userRole={user.role} onLogout={logout} />
         <main className="flex-1 p-6 max-sm:p-4">{children}</main>
       </div>
     </div>

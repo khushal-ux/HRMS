@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pdr-1001-01",
+    "employee_id": "EMP-1001",
+    "request_date": "2026-11-26",
+    "absence_type": "EARLY_DEPARTURE",
+    "start_time": "16:00:00",
+    "end_time": "18:00:00",
+    "reason": "Early logoff request for family wedding function",
+    "status": "PENDING",
+    "reviewed_by": null,
+    "rejection_reason": null,
+    "reviewed_at": null,
+    "created_at": "2026-11-26T09:30:00+05:30"
+  },
+  {
+    "id": "pdr-1002-01",
+    "employee_id": "EMP-1002",
+    "request_date": "2026-11-18",
+    "absence_type": "LATE_ARRIVAL",
+    "start_time": "09:00:00",
+    "end_time": "11:00:00",
+    "reason": "Doctor appointment in the morning",
+    "status": "APPROVED",
+    "reviewed_by": "USR-1001",
+    "rejection_reason": null,
+    "reviewed_at": "2026-11-17T15:00:00+05:30",
+    "created_at": "2026-11-17T11:00:00+05:30"
+  },
+  {
+    "id": "pdr-1004-01",
+    "employee_id": "EMP-1004",
+    "request_date": "2026-11-27",
+    "absence_type": "MID_DAY",
+    "start_time": "13:00:00",
+    "end_time": "15:00:00",
+    "reason": "Bank visit for account verification",
+    "status": "PENDING",
+    "reviewed_by": null,
+    "rejection_reason": null,
+    "reviewed_at": null,
+    "created_at": "2026-11-25T17:10:00+05:30"
+  },
+  {
+    "id": "pdr-1007-01",
+    "employee_id": "EMP-1007",
+    "request_date": "2026-11-16",
+    "absence_type": "EARLY_DEPARTURE",
+    "start_time": "16:30:00",
+    "end_time": "18:00:00",
+    "reason": "Need to leave early for personal work",
+    "status": "REJECTED",
+    "reviewed_by": "USR-1006",
+    "rejection_reason": "Sprint release day - please reschedule",
+    "reviewed_at": "2026-11-15T18:00:00+05:30",
+    "created_at": "2026-11-15T10:20:00+05:30"
+  },
+  {
+    "id": "pdr-1009-01",
+    "employee_id": "EMP-1009",
+    "request_date": "2026-11-23",
+    "absence_type": "LATE_ARRIVAL",
+    "start_time": "09:00:00",
+    "end_time": "10:30:00",
+    "reason": "Vehicle servicing appointment",
+    "status": "APPROVED",
+    "reviewed_by": "USR-1006",
+    "rejection_reason": null,
+    "reviewed_at": "2026-11-22T12:00:00+05:30",
+    "created_at": "2026-11-22T09:45:00+05:30"
+  }
+]

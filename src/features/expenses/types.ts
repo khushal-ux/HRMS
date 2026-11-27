@@ -1,8 +1,7 @@
 export type Currency = 'INR' | 'USD' | 'EUR' | 'GBP';
+export type ExpenseStatus = 'Draft' | 'Pending' | 'Approved' | 'Rejected';
 
-export interface Expense {
-  id: string;
-  userId?: string;
+export interface ExpenseInput {
   categoryId: string;
   title: string;
   expenseDate: string;
@@ -10,8 +9,13 @@ export interface Expense {
   amount: number;
   exchangeRate?: number;
   comment?: string;
-  status?: 'Draft' | 'Pending' | 'Approved' | 'Rejected';
   receiptUrl?: string;
+}
+
+export interface Expense extends ExpenseInput {
+  id: string;
+  employeeId?: string;
+  status?: ExpenseStatus;
 }
 
 export interface ExpenseCategory {
