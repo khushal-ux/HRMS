@@ -24,7 +24,29 @@
     "startDate": "2026-12-14",
     "endDate": "2026-12-16",
     "reason": "Family trip",
-    "status": "Pending"
+    "status": "PENDING_MD",
+    "approvalStage": "MD",
+    "currentApproverId": "USR-1012",
+    "approvals": {
+      "rm": {
+        "status": "NOT_REQUIRED",
+        "approverId": null,
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "hr": {
+        "status": "NOT_REQUIRED",
+        "approverId": null,
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "md": {
+        "status": "PENDING",
+        "approverId": "USR-1012",
+        "approvedAt": null,
+        "rejectionReason": null
+      }
+    }
   },
   {
     "id": "LA-1002-01",
@@ -60,7 +82,29 @@
     "startDate": "2026-12-21",
     "endDate": "2026-12-24",
     "reason": "Year-end vacation",
-    "status": "Pending"
+    "status": "PENDING_RM",
+    "approvalStage": "RM",
+    "currentApproverId": "USR-1006",
+    "approvals": {
+      "rm": {
+        "status": "PENDING",
+        "approverId": "USR-1006",
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "hr": {
+        "status": "NOT_REQUIRED",
+        "approverId": "USR-1001",
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "md": {
+        "status": "NOT_REQUIRED",
+        "approverId": null,
+        "approvedAt": null,
+        "rejectionReason": null
+      }
+    }
   },
   {
     "id": "LA-1004-01",
@@ -114,7 +158,29 @@
     "startDate": "2026-12-04",
     "endDate": "2026-12-04",
     "reason": "House shifting",
-    "status": "Pending"
+    "status": "PENDING_RM",
+    "approvalStage": "RM",
+    "currentApproverId": "USR-1011",
+    "approvals": {
+      "rm": {
+        "status": "PENDING",
+        "approverId": "USR-1011",
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "hr": {
+        "status": "NOT_REQUIRED",
+        "approverId": "USR-1001",
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "md": {
+        "status": "NOT_REQUIRED",
+        "approverId": null,
+        "approvedAt": null,
+        "rejectionReason": null
+      }
+    }
   },
   {
     "id": "LA-1007-01",
@@ -159,6 +225,28 @@
     "startDate": "2026-12-28",
     "endDate": "2026-12-31",
     "reason": "Year-end break",
-    "status": "Pending"
+    "status": "PENDING_RM",
+    "approvalStage": "RM",
+    "currentApproverId": "USR-1006",
+    "approvals": {
+      "rm": {
+        "status": "PENDING",
+        "approverId": "USR-1006",
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "hr": {
+        "status": "NOT_REQUIRED",
+        "approverId": "USR-1001",
+        "approvedAt": null,
+        "rejectionReason": null
+      },
+      "md": {
+        "status": "NOT_REQUIRED",
+        "approverId": null,
+        "approvedAt": null,
+        "rejectionReason": null
+      }
+    }
   }
 ]

@@ -1,0 +1,11 @@
+assetTag,name,category,serialNumber,purchaseDate,purchaseCost,brand,model,warrantyUntil,condition,status,notes
+DEMO-CSV-0001,Dell Latitude 5450,Laptop,DEMO-SN-0001,2024-01-15,78500,Dell,Latitude 5450,2027-01-14,Good,Available,Sample laptop for CSV import
+DEMO-CSV-0002,HP EliteBook 840,Laptop,DEMO-SN-0002,2023-08-22,92000,HP,EliteBook 840 G10,2026-08-21,Good,Under Repair,Sample asset already under repair
+DEMO-CSV-0003,Lenovo ThinkPad E14,Laptop,DEMO-SN-0003,2022-06-10,64500,Lenovo,ThinkPad E14 Gen 4,2025-06-09,Fair,Retired,Sample retired laptop
+DEMO-CSV-0004,Apple MacBook Air,Laptop,DEMO-SN-0004,2024-03-05,112000,Apple,MacBook Air M2,2027-03-04,New,Available,"Sample note, with a comma"
+DEMO-CSV-0005,Dell OptiPlex 7010,Other,DEMO-SN-0005,2023-02-18,58000,Dell,OptiPlex 7010,2026-02-17,Good,Available,Desktop entered under supported Other category
+DEMO-CSV-0006,LG UltraWide Monitor,Monitor,DEMO-SN-0006,2024-04-12,38500,LG,34WN750,2027-04-11,Good,Available,Monitor sample
+DEMO-CSV-0007,Google Pixel 8,Mobile Phone,DEMO-SN-0007,2024-02-02,69999,Google,Pixel 8,2026-02-01,Good,Available,Phone sample
+DEMO-CSV-0008,Logitech MX Keys,Keyboard & Mouse,DEMO-SN-0008,2024-05-09,10999,Logitech,MX Keys,2026-05-08,New,Available,Keyboard sample
+DEMO-CSV-0009,Jabra Evolve2 65,Headset,DEMO-SN-0009,2023-11-19,24999,Jabra,Evolve2 65,2025-11-18,Fair,Available,Headset sample
+DEMO-CSV-0010,Office chair,Furniture,DEMO-SN-0010,2022-09-01,18000,Godrej,Ergo Chair,,Poor,Available,Furniture sample without warranty

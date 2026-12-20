@@ -1,6 +1,10 @@
+
 import React, { useCallback, useEffect, useState } from "react";
 import { GraduationCap, Pencil, Plus, Trash2 } from "lucide-react";
-import type { EducationEntry, EducationFormInput } from "../types/onboarding.types";
+import type {
+  EducationEntry,
+  EducationFormInput,
+} from "../types/onboarding.types";
 import {
   addEducation,
   deleteEducation,
@@ -8,16 +12,28 @@ import {
   updateEducation,
 } from "../api/onboardingApi";
 import { EducationForm } from "./EducationForm";
+import { getErrorMessage } from "../../../utils/apiError";
 
 interface EducationSectionProps {
-  onSuccess?: () => void; // e.g., triggers completion recompute in OnboardingPage
+  onSuccess?: () => void;
 }
+
+const educationLevelLabels: Record<string, string> = {
+  "high-school": "High School",
+  "senior-secondary": "Senior Secondary",
+  diploma: "Diploma",
+  undergraduate: "Undergraduate",
+  postgraduate: "Postgraduate",
+  doctorate: "Doctorate",
+  other: "Other",
+};
 
 export const EducationSection: React.FC<EducationSectionProps> = ({
   onSuccess,
 }) => {
   const [entries, setEntries] = useState<EducationEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<EducationEntry | null>(null);
   const [entryToDelete, setEntryToDelete] = useState<EducationEntry | null>(
@@ -27,28 +43,23 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
 
   const loadEducation = useCallback(async () => {
     setLoading(true);
+    setError("");
+
     try {
       const profile = await getProfile();
       setEntries(profile.education ?? []);
+    } catch (err) {
+      console.error("Error loading education:", err);
+      setError("Unable to load education entries. Please try again.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    let active = true;
-    getProfile().then((profile) => {
-      if (active) setEntries(profile.education ?? []);
-    }).catch(() => {
-      if (active) setEntries([]);
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+    const task = window.setTimeout(() => void loadEducation(), 0);
+    return () => window.clearTimeout(task);
+  }, [loadEducation]);
 
   const openAddModal = () => {
     setEditingEntry(null);
@@ -66,27 +77,33 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
   };
 
   const handleSaveEntry = async (data: EducationFormInput) => {
-    if (editingEntry) {
-      await updateEducation(editingEntry.id, data);
-      // toast.success("Education updated!");
-    } else {
-      await addEducation(data);
-      // toast.success("Education added!");
+    try {
+      if (editingEntry) {
+        await updateEducation(editingEntry.id, data);
+      } else {
+        await addEducation(data);
+      }
+
+      closeModal();
+      await loadEducation();
+      onSuccess?.();
+    } catch (error) {
+      setError(getErrorMessage(error, "Unable to save education details."));
     }
-    closeModal();
-    await loadEducation();
-    onSuccess?.();
   };
 
   const handleConfirmDelete = async () => {
     if (!entryToDelete) return;
+
     setIsDeleting(true);
+
     try {
       await deleteEducation(entryToDelete.id);
-      // toast.success("Education removed!");
       setEntryToDelete(null);
       await loadEducation();
       onSuccess?.();
+    } catch (error) {
+      setError(getErrorMessage(error, "Unable to delete education details."));
     } finally {
       setIsDeleting(false);
     }
@@ -100,8 +117,11 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
           <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
             <GraduationCap size={22} />
           </div>
+
           <div>
-            <h2 className="text-lg font-semibold text-slate-800">Education</h2>
+            <h2 className="text-lg font-semibold text-slate-800">
+              Education
+            </h2>
             <p className="mt-0.5 text-sm text-slate-500">
               Add and manage your academic qualifications.
             </p>
@@ -121,18 +141,60 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
       {/* Education List */}
       <div className="p-6 sm:px-8">
         {loading ? (
-          <p className="py-6 text-center text-sm text-slate-500">
-            Loading education entries...
-          </p>
+          <div className="space-y-3 animate-pulse">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center"
+              >
+                <div className="flex-1 space-y-3">
+                  <div className="h-4 w-40 rounded bg-slate-200" />
+                  <div className="h-3 w-64 max-w-full rounded bg-slate-200" />
+                  <div className="h-3 w-48 rounded bg-slate-200" />
+                </div>
+
+                <div className="flex gap-2 self-end sm:self-center">
+                  <div className="h-8 w-16 rounded-lg bg-slate-200" />
+                  <div className="h-8 w-20 rounded-lg bg-slate-200" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+
+            <button
+              type="button"
+              onClick={loadEducation}
+              className="ml-2 font-semibold underline"
+            >
+              Retry
+            </button>
+          </div>
         ) : entries.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-10 text-center">
-            <p className="text-sm font-medium text-slate-700">
+          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center">
+            <GraduationCap
+              size={32}
+              className="mx-auto text-slate-400"
+            />
+
+            <p className="mt-3 text-sm font-medium text-slate-700">
               No education added yet
             </p>
+
             <p className="mt-1 text-xs text-slate-500">
-              Click &ldquo;Add Education&rdquo; to add your degree or school
-              details.
+              Add your academic qualifications to complete your profile.
             </p>
+
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              <Plus size={16} />
+              Add your first education entry
+            </button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -146,13 +208,16 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
                     <h3 className="text-sm font-semibold text-slate-900">
                       {entry.degree}
                     </h3>
+
                     <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-600">
-                      {entry.educationLevel}
+                      {educationLevelLabels[entry.educationLevel] ?? entry.educationLevel}
                     </span>
                   </div>
+
                   <p className="mt-1 text-sm text-slate-600">
                     {entry.institution} • {entry.specialization}
                   </p>
+
                   <p className="mt-1 text-xs text-slate-500">
                     {entry.startYear} – {entry.passingYear} • Grade:{" "}
                     <span className="font-medium text-slate-700">
@@ -170,6 +235,7 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
                     <Pencil size={14} />
                     Edit
                   </button>
+
                   <button
                     type="button"
                     onClick={() => setEntryToDelete(entry)}
@@ -205,6 +271,7 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
             <h3 className="text-base font-semibold text-slate-900">
               Delete Education Entry?
             </h3>
+
             <p className="mt-2 text-sm text-slate-600">
               Are you sure you want to delete{" "}
               <span className="font-medium text-slate-800">
@@ -226,6 +293,7 @@ export const EducationSection: React.FC<EducationSectionProps> = ({
               >
                 Cancel
               </button>
+
               <button
                 type="button"
                 disabled={isDeleting}

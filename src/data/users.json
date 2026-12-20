@@ -11,9 +11,10 @@
     "designation": "HR Manager",
     "employmentType": "Full-time",
     "joiningDate": "2022-04-11",
-    "managerId": null,
+    "managerId": "USR-1012",
     "location": "Chandigarh",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1012"
   },
   {
     "id": "USR-1002",
@@ -27,9 +28,10 @@
     "designation": "Frontend Developer",
     "employmentType": "Full-time",
     "joiningDate": "2023-01-16",
-    "managerId": "USR-1001",
+    "managerId": "USR-1006",
     "location": "Mohali",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1006"
   },
   {
     "id": "USR-1003",
@@ -43,9 +45,10 @@
     "designation": "Backend Developer",
     "employmentType": "Full-time",
     "joiningDate": "2023-06-05",
-    "managerId": "USR-1001",
+    "managerId": "USR-1006",
     "location": "Chandigarh",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1006"
   },
   {
     "id": "USR-1004",
@@ -59,9 +62,10 @@
     "designation": "Finance Associate",
     "employmentType": "Full-time",
     "joiningDate": "2021-09-20",
-    "managerId": "USR-1001",
+    "managerId": "USR-1006",
     "location": "Panchkula",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1006"
   },
   {
     "id": "USR-1005",
@@ -75,9 +79,10 @@
     "designation": "Sales Executive",
     "employmentType": "Full-time",
     "joiningDate": "2024-02-12",
-    "managerId": "USR-1001",
+    "managerId": "USR-1006",
     "location": "Delhi",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1006"
   },
   {
     "id": "USR-1006",
@@ -86,14 +91,15 @@
     "lastName": "Nair",
     "email": "meera.nair@example.com",
     "phone": "+91-9000001006",
-    "role": "Team Lead",
+    "role": "Manager",
     "department": "Engineering",
     "designation": "Engineering Lead",
     "employmentType": "Full-time",
     "joiningDate": "2020-11-02",
-    "managerId": "USR-1001",
+    "managerId": "USR-1011",
     "location": "Bengaluru",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1011"
   },
   {
     "id": "USR-1007",
@@ -109,7 +115,8 @@
     "joiningDate": "2024-07-01",
     "managerId": "USR-1006",
     "location": "Remote",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1006"
   },
   {
     "id": "USR-1008",
@@ -123,9 +130,10 @@
     "designation": "Marketing Specialist",
     "employmentType": "Full-time",
     "joiningDate": "2022-08-22",
-    "managerId": "USR-1001",
+    "managerId": "USR-1006",
     "location": "Delhi",
-    "status": "On Leave"
+    "status": "On Leave",
+    "reportingManagerId": "USR-1006"
   },
   {
     "id": "USR-1009",
@@ -141,7 +149,8 @@
     "joiningDate": "2025-01-06",
     "managerId": "USR-1006",
     "location": "Ahmedabad",
-    "status": "Active"
+    "status": "Active",
+    "reportingManagerId": "USR-1006"
   },
   {
     "id": "USR-1010",
@@ -155,8 +164,94 @@
     "designation": "Support Associate",
     "employmentType": "Part-time",
     "joiningDate": "2023-10-09",
-    "managerId": "USR-1001",
+    "managerId": "USR-1006",
     "location": "Hyderabad",
-    "status": "Inactive"
+    "status": "Inactive",
+    "reportingManagerId": "USR-1006"
+  },
+  {
+    "id": "USR-1011",
+    "employeeId": "EMP-1011",
+    "firstName": "Sanjay",
+    "lastName": "Rao",
+    "email": "sanjay.rao@example.com",
+    "phone": "+91-9000001011",
+    "role": "Manager",
+    "department": "Operations",
+    "designation": "Operations Manager",
+    "employmentType": "Full-time",
+    "joiningDate": "2021-05-10",
+    "managerId": "USR-1013",
+    "reportingManagerId": "USR-1013",
+    "location": "Chandigarh",
+    "status": "Active"
+  },
+  {
+    "id": "USR-1012",
+    "employeeId": "EMP-1012",
+    "firstName": "Arjun",
+    "lastName": "Malhotra",
+    "email": "arjun.malhotra@example.com",
+    "phone": "+91-9000001012",
+    "role": "Admin",
+    "department": "Executive",
+    "designation": "Managing Director",
+    "employmentType": "Full-time",
+    "joiningDate": "2019-01-07",
+    "managerId": null,
+    "reportingManagerId": null,
+    "location": "Chandigarh",
+    "status": "Active"
+  },
+  {
+    "id": "USR-1013",
+    "employeeId": "EMP-1013",
+    "firstName": "Vikram",
+    "lastName": "Kapoor",
+    "email": "vikram.kapoor@example.com",
+    "phone": "+91-9000001013",
+    "role": "Manager",
+    "department": "Operations",
+    "designation": "Operations Director",
+    "employmentType": "Full-time",
+    "joiningDate": "2018-06-18",
+    "managerId": "USR-1012",
+    "reportingManagerId": "USR-1012",
+    "location": "Chandigarh",
+    "status": "Active"
+  },
+  {
+    "id": "USR-1014",
+    "employeeId": "EMP-1014",
+    "firstName": "Aditi",
+    "lastName": "Joshi",
+    "email": "aditi.joshi@example.com",
+    "phone": "+91-9000001014",
+    "role": "Employee",
+    "department": "Engineering",
+    "designation": "Junior Software Engineer",
+    "employmentType": "PROBATION",
+    "joiningDate": "2026-10-01",
+    "managerId": "USR-1006",
+    "reportingManagerId": "USR-1006",
+    "location": "Bengaluru",
+    "status": "Active"
+  },
+  {
+    "id": "USR-1015",
+    "employeeId": "EMP-1015",
+    "firstName": "Karan",
+    "lastName": "Bedi",
+    "email": "karan.bedi@example.com",
+    "phone": "+91-9000001015",
+    "role": "Employee",
+    "department": "Finance",
+    "designation": "Finance Analyst",
+    "employmentType": "PROBATION",
+    "joiningDate": "2026-11-02",
+    "managerId": "USR-1006",
+    "reportingManagerId": "USR-1006",
+    "location": "Chandigarh",
+    "status": "Active"
   }
 ]

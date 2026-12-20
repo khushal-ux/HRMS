@@ -4,30 +4,40 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { GraduationCap, X } from "lucide-react";
 import type { EducationEntry, EducationFormInput } from "../types/onboarding.types";
+import { getOnboardingDraft, saveOnboardingDraft } from "../api/onboardingApi";
+import { useOnboardingAutosave } from "../hooks/useOnboardingAutosave";
+import { AutosaveFeedback } from "./AutosaveFeedback";
 
 const currentYear = new Date().getFullYear();
+const emptyValues: EducationFormInput = { educationLevel: "", degree: "", institution: "", specialization: "", startYear: undefined as unknown as number, passingYear: undefined as unknown as number, grade: "" };
 
 const educationSchema = yup.object({
-  educationLevel: yup.string().required("Education level is required"),
-  degree: yup.string().required("Degree or course name is required"),
-  institution: yup.string().required("Institution name is required"),
-  specialization: yup.string().required("Specialization is required"),
+  educationLevel: yup.string().test("valid-level", "Select a valid education level", (value) => !value || ["high-school", "senior-secondary", "diploma", "undergraduate", "postgraduate", "doctorate", "other"].includes(value)).required("Education level is required"),
+  degree: yup.string().trim().max(120, "Degree or course name must be 120 characters or fewer").required("Degree or course name is required"),
+  institution: yup.string().trim().max(160, "Institution name must be 160 characters or fewer").required("Institution name is required"),
+  specialization: yup.string().trim().max(120, "Specialization must be 120 characters or fewer").required("Specialization is required"),
   startYear: yup
     .number()
     .typeError("Enter a valid start year")
     .required("Start year is required")
+    .integer("Enter a valid year")
     .min(1950, "Enter a valid year")
     .max(currentYear, "Start year cannot be in the future"),
   passingYear: yup
     .number()
     .typeError("Enter a valid passing year")
     .required("Passing year is required")
+    .integer("Enter a valid year")
     .min(1950, "Enter a valid year")
     .max(currentYear + 10, "Enter a valid passing year"),
   grade: yup
     .string()
+    .trim()
     .required("Grade or percentage is required")
     .max(20, "Grade is too long"),
+}).test("year-order", function (values) {
+  if (!values || !Number.isInteger(values.startYear) || !Number.isInteger(values.passingYear) || values.passingYear >= values.startYear) return true;
+  return this.createError({ path: "passingYear", message: "Passing year must be the same as or later than start year" });
 });
 
 interface EducationFormProps {
@@ -45,24 +55,19 @@ export const EducationForm: React.FC<EducationFormProps> = ({
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    getValues,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<EducationFormInput>({
     resolver: yupResolver(educationSchema),
     mode: "onBlur",
-    defaultValues: {
-      educationLevel: "",
-      degree: "",
-      institution: "",
-      specialization: "",
-      startYear: undefined as unknown as number,
-      passingYear: undefined as unknown as number,
-      grade: "",
-    },
+    defaultValues: emptyValues,
   });
 
+  const draftScope = initialData?.id ?? "new";
+  const autosave = useOnboardingAutosave({ isDirty, getValues, reset, saveDraft: (values) => saveOnboardingDraft("education", values, draftScope) });
+
   useEffect(() => {
-    if (initialData) {
-      reset({
+    const baseValues = initialData ? {
         educationLevel: initialData.educationLevel,
         degree: initialData.degree,
         institution: initialData.institution,
@@ -70,19 +75,9 @@ export const EducationForm: React.FC<EducationFormProps> = ({
         startYear: initialData.startYear,
         passingYear: initialData.passingYear,
         grade: initialData.grade,
-      });
-    } else {
-      reset({
-        educationLevel: "",
-        degree: "",
-        institution: "",
-        specialization: "",
-        startYear: undefined as unknown as number,
-        passingYear: undefined as unknown as number,
-        grade: "",
-      });
-    }
-  }, [initialData, reset]);
+      } : emptyValues;
+    reset(getOnboardingDraft("education", baseValues, draftScope));
+  }, [draftScope, initialData, reset]);
 
   const inputClass =
     "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
@@ -94,10 +89,10 @@ export const EducationForm: React.FC<EducationFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full">
+    <form onSubmit={handleSubmit(onSubmit)} onBlurCapture={autosave.onBlurCapture} className="w-full">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 sm:px-8">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
               <GraduationCap size={22} />
@@ -122,6 +117,7 @@ export const EducationForm: React.FC<EducationFormProps> = ({
               <X size={20} />
             </button>
           )}
+          <AutosaveFeedback isDirty={isDirty} status={autosave.status} />
         </div>
 
         {/* Form Fields */}

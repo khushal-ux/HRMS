@@ -11,6 +11,7 @@ interface ClockInOutCardProps {
   canAct: boolean;
   busy: boolean;
   error?: string | null;
+  onRetry?: () => void;
   onClockIn: (mode: WorkMode) => void | Promise<void>;
   onClockOut: () => void | Promise<void>;
 }
@@ -24,30 +25,40 @@ const dayMessage = (today: TodayState): string | null => {
   }
 };
 
-export function ClockInOutCard({ today, isLoading = false, canAct, busy, error, onClockIn, onClockOut }: ClockInOutCardProps) {
+export function ClockInOutCard({ today, isLoading = false, canAct, busy, error, onRetry, onClockIn, onClockOut }: ClockInOutCardProps) {
   const [mode, setMode] = useState<WorkMode>('PRESENT');
   const [now, setNow] = useState(() => Date.now());
+  const [confirmClockOut, setConfirmClockOut] = useState(false);
   const record = today?.record ?? null;
-  const clockedIn = Boolean(record?.clock_in);
-  const clockedOut = Boolean(record?.clock_out);
-  const running = clockedIn && !clockedOut;
+  const sessions = record?.sessions ?? (record?.clock_in ? [{ clock_in: record.clock_in, clock_out: record.clock_out }] : []);
+  const latestSession = sessions.at(-1);
+  const clockedOut = Boolean(latestSession?.clock_out);
+  const running = Boolean(latestSession && !latestSession.clock_out);
 
   useEffect(() => {
-    if (!running) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [running]);
+  }, []);
 
+  if (!isLoading && !today) {
+    return (
+      <div role="alert" className="rounded-xl border border-rose-200 bg-white p-5 text-xs text-rose-700">
+        <p className="font-medium">{error ?? 'Could not load today’s attendance status.'}</p>
+        {onRetry && <button type="button" onClick={onRetry} className="mt-3 rounded-lg border border-rose-300 px-3 py-1.5 font-semibold hover:bg-rose-50">Retry</button>}
+      </div>
+    );
+  }
   if (isLoading || !today) {
     return <div className="h-48 animate-pulse rounded-xl border border-slate-200 bg-white" />;
   }
 
-  const workedHours = running && record?.clock_in
-    ? Math.max(0, (now - new Date(record.clock_in).getTime()) / 3_600_000)
-    : record?.total_hours ?? 0;
+  const workedHours = (record?.total_hours ?? 0) + (running && latestSession
+    ? Math.max(0, (now - new Date(latestSession.clock_in).getTime()) / 3_600_000)
+    : 0);
   const progress = Math.min(100, Math.round((workedHours / TARGET_HOURS) * 100));
   const blocked = dayMessage(today);
-  const label = clockedOut ? 'Clocked out' : clockedIn ? 'Clocked in' : 'Not clocked in';
+  const label = clockedOut ? 'Session completed' : running ? 'Clocked in' : 'Not clocked in';
+  const currentTime = new Date(now);
 
   return (
     <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
@@ -56,6 +67,12 @@ export function ClockInOutCard({ today, isLoading = false, canAct, busy, error, 
           <div>
             <p className="text-sm font-semibold text-slate-900">Today · {today.date}</p>
             <p className="mt-0.5 text-xs text-slate-500">General shift (09:00 - 18:00)</p>
+            <p className="mt-2 flex items-baseline gap-2" aria-label="Current local time">
+              <span className="text-[11px] text-slate-500">Current time</span>
+              <time dateTime={currentTime.toISOString()} className="font-mono text-lg font-semibold tabular-nums text-slate-900">
+                {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </time>
+            </p>
           </div>
           <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${running ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${running ? 'bg-emerald-500' : 'bg-slate-400'}`} />
@@ -64,10 +81,21 @@ export function ClockInOutCard({ today, isLoading = false, canAct, busy, error, 
         </div>
 
         <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-          <div><p className="text-xs text-slate-500">Clock in</p><p className="mt-1 text-base font-bold text-slate-900">{formatTime(record?.clock_in)}</p></div>
-          <div><p className="text-xs text-slate-500">Clock out</p><p className="mt-1 text-base font-bold text-slate-900">{formatTime(record?.clock_out)}</p></div>
+          <div><p className="text-xs text-slate-500">{sessions.length > 1 ? 'Latest clock in' : 'Clock in'}</p><p className="mt-1 text-base font-bold text-slate-900">{formatTime(latestSession?.clock_in)}</p></div>
+          <div><p className="text-xs text-slate-500">{sessions.length > 1 ? 'Latest clock out' : 'Clock out'}</p><p className="mt-1 text-base font-bold text-slate-900">{formatTime(latestSession?.clock_out)}</p></div>
           <div><p className="text-xs text-slate-500">Worked</p><p className="mt-1 text-base font-bold text-blue-600">{formatHours(workedHours)}</p></div>
         </div>
+
+        {sessions.length > 1 && (
+          <ol aria-label="Today's work sessions" className="mt-3 space-y-1.5">
+            {sessions.map((session, index) => (
+              <li key={`${session.clock_in}-${index}`} className="flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                <span>Session {index + 1}</span>
+                <span className="font-medium text-slate-700">{formatTime(session.clock_in)} – {formatTime(session.clock_out)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
 
         <div className="mt-4">
           <div className="flex justify-between text-[11px] text-slate-500"><span>Daily target {TARGET_HOURS}h</span><span>{progress}%</span></div>
@@ -82,10 +110,8 @@ export function ClockInOutCard({ today, isLoading = false, canAct, busy, error, 
           <span className="text-xs text-slate-500">Viewing another employee - clocking is disabled.</span>
         ) : blocked ? (
           <span className="text-xs text-slate-500">{blocked}</span>
-        ) : clockedOut ? (
-          <span className="text-xs font-medium text-emerald-700">✓ Day completed</span>
-        ) : clockedIn ? (
-          <button type="button" disabled={busy} onClick={() => void onClockOut()} className="ml-auto rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50">
+        ) : running ? (
+          <button type="button" disabled={busy} onClick={() => setConfirmClockOut(true)} className="ml-auto rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50">
             {busy ? 'Updating...' : '→ Clock Out'}
           </button>
         ) : (
@@ -98,11 +124,28 @@ export function ClockInOutCard({ today, isLoading = false, canAct, busy, error, 
               </select>
             </label>
             <button type="button" disabled={busy} onClick={() => void onClockIn(mode)} className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50">
-              {busy ? 'Updating...' : '→ Clock In'}
+              {busy ? 'Updating...' : clockedOut ? '→ Clock In Again' : '→ Clock In'}
             </button>
           </>
         )}
       </div>
+
+      {confirmClockOut && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <section role="dialog" aria-modal="true" aria-labelledby="clock-out-confirm-title" className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+            <h2 id="clock-out-confirm-title" className="text-base font-semibold text-slate-900">Clock out now?</h2>
+            <p className="mt-2 text-sm text-slate-600">Are you sure you want to clock out? This session will end, and you can clock in again later today if needed.</p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" disabled={busy} onClick={() => setConfirmClockOut(false)} className="rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50">
+                Cancel
+              </button>
+              <button type="button" disabled={busy} onClick={() => { setConfirmClockOut(false); void onClockOut(); }} className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50">
+                Yes, clock out
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,13 @@
 import type { AttendanceLogItem, LogBadgeStatus } from '../types/attendance.types';
-
+import type { KeyboardEvent } from 'react';
+import { Plus, X } from 'lucide-react';
 interface AttendanceRequestsFeedProps {
   items: AttendanceLogItem[];
+    /** Ids of rows that can be opened (e.g. regularization requests). Other rows stay plain. */
+  clickableIds?: ReadonlySet<string>;
+  onSelect?: (id: string) => void;
+  isAddingRequest?: boolean;
+  onAddRequest?: () => void;
 }
 
 const statusPillClass: Record<LogBadgeStatus, string> = {
@@ -19,18 +25,29 @@ const iconBoxClass: Record<AttendanceLogItem['tone'], string> = {
   slate: 'bg-slate-100 text-slate-500',
 };
 
-export function AttendanceRequestsFeed({ items }: AttendanceRequestsFeedProps) {
-  return (
+export function AttendanceRequestsFeed({ items, clickableIds, onSelect, isAddingRequest = false, onAddRequest }: AttendanceRequestsFeedProps) {  return (
     <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Requests &amp; Leave
+            Requests created by you
           </h2>
           <p className="text-xs text-slate-500">
-            Regularizations, partial-day and leave requests
+            Your regularization, partial-day and leave requests
           </p>
         </div>
+        {onAddRequest && (
+          <button
+            type="button"
+            aria-expanded={isAddingRequest}
+            aria-controls="attendance-request-forms"
+            onClick={onAddRequest}
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+          >
+            {isAddingRequest ? <X size={15} aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}
+            {isAddingRequest ? 'Close form' : 'Add request'}
+          </button>
+        )}
       </div>
 
       <div className="mt-4 space-y-3">
@@ -39,11 +56,26 @@ export function AttendanceRequestsFeed({ items }: AttendanceRequestsFeedProps) {
             No requests yet.
           </p>
         )}
-        {items.map((item) => (
+                {items.map((item) => {
+          const clickable = Boolean(onSelect && clickableIds?.has(item.id));
+          return (
           <div
             key={item.id}
-            className="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3"
-          >
+            {...(clickable
+              ? {
+                  role: 'button',
+                  tabIndex: 0,
+                  title: 'View approval status',
+                  onClick: () => onSelect?.(item.id),
+                  onKeyDown: (event: KeyboardEvent) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onSelect?.(item.id);
+                    }
+                  },
+                }
+              : {})}
+            className={`flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3 ${clickable ? 'cursor-pointer transition hover:border-blue-200 hover:bg-blue-50/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500' : ''}`}          >
             <div className="flex items-start gap-3">
               <div
                 className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${iconBoxClass[item.tone]}`}
@@ -63,7 +95,8 @@ export function AttendanceRequestsFeed({ items }: AttendanceRequestsFeedProps) {
               {item.status}
             </span>
           </div>
-        ))}
+       );
+        })}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../hooks/useAuth';
 import { createExpense, deleteExpense, getCategories, getExpenses, updateExpense } from './expensesApi';
-import type { ExpenseInput, ExpenseStatus } from './types';
+import type { ExpenseInput, ExpenseSaveInput, ExpenseStatus } from './types';
 
 export interface ExpenseFilters {
   status?: ExpenseStatus | 'all';
@@ -24,7 +24,7 @@ export function useExpenses(filters: ExpenseFilters = {}) {
   return useQuery({
     queryKey: expenseKeys.list(user.employeeId, filters),
     queryFn: async () => {
-      const expenses = await getExpenses(user.employeeId);
+      const expenses = await getExpenses(user.employeeId, filters.status);
       const search = filters.search?.trim().toLocaleLowerCase();
       return expenses.filter((expense) =>
         (!filters.status || filters.status === 'all' || (expense.status ?? 'Pending') === filters.status) &&
@@ -39,7 +39,7 @@ export function useCreateExpense() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: ExpenseInput) => createExpense(user.employeeId, payload),
+    mutationFn: ({ payload, status }: { payload: ExpenseInput; status: 'Draft' | 'Pending' }) => createExpense(user.employeeId, payload, status),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: expenseKeys.all(user.employeeId) }),
   });
 }
@@ -57,7 +57,7 @@ export function useUpdateExpense() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: Partial<ExpenseInput> }) => updateExpense(user.employeeId, id, payload),
+    mutationFn: ({ id, payload }: { id: string; payload: ExpenseSaveInput }) => updateExpense(user.employeeId, id, payload),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: expenseKeys.all(user.employeeId) }),
   });
 }

@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { todayISO } from '../../../utils/date';
 import type { RegularizationRequestInput } from '../types/attendance.types';
+import { useRegularizationBalance } from '../hooks/useAttendanceQueries';
 
 const regularizationSchema = z
   .object({
@@ -32,14 +33,14 @@ const regularizationSchema = z
       if (!data.proposed_clock_in) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Proposed clock-in is required for TYPE_A',
+          message: 'Proposed clock-in is required when using the with-times option',
           path: ['proposed_clock_in'],
         });
       }
       if (!data.proposed_clock_out) {
         ctx.addIssue({
           code: 'custom',
-          message: 'Proposed clock-out is required for TYPE_A',
+          message: 'Proposed clock-out is required when using the with-times option',
           path: ['proposed_clock_out'],
         });
       }
@@ -49,6 +50,7 @@ const regularizationSchema = z
 export type RegularizationFormValues = z.infer<typeof regularizationSchema>;
 
 interface RegularizationRequestFormProps {
+  employeeId: string;
   defaultValues?: Partial<RegularizationFormValues>;
   isSubmitting?: boolean;
   serverError?: string | null;
@@ -65,15 +67,16 @@ const buildDefaults = (overrides?: Partial<RegularizationFormValues>): Regulariz
 });
 
 export function RegularizationRequestForm({
+  employeeId,
   defaultValues,
   isSubmitting = false,
   serverError = null,
   onSubmit,
 }: RegularizationRequestFormProps) {
   const {
+    control,
     register,
     handleSubmit,
-    watch,
     reset,
     formState: { errors },
   } = useForm<RegularizationFormValues>({
@@ -82,7 +85,13 @@ export function RegularizationRequestForm({
     defaultValues: buildDefaults(defaultValues),
   });
 
-  const regType = watch('reg_type');
+  const regType = useWatch({ control, name: 'reg_type' });
+  const requestDate = useWatch({ control, name: 'request_date' }) ?? todayISO();
+  const balanceQuery = useRegularizationBalance(employeeId, requestDate.slice(0, 7));
+  const monthlyBalance = balanceQuery.data;
+  const quotaReached = monthlyBalance
+    ? monthlyBalance[regType].used >= monthlyBalance.quota
+    : false;
 
   const handleValidSubmit = async (values: RegularizationFormValues) => {
     const payload: RegularizationRequestInput = {
@@ -159,7 +168,7 @@ export function RegularizationRequestForm({
                 {...register('reg_type')}
                 className="text-blue-600 focus:ring-blue-500"
               />
-              <span>TYPE_A (With Times)</span>
+              <span>With Times</span>
             </label>
             <label className="inline-flex cursor-pointer items-center gap-2">
               <input
@@ -168,7 +177,7 @@ export function RegularizationRequestForm({
                 {...register('reg_type')}
                 className="text-blue-600 focus:ring-blue-500"
               />
-              <span>TYPE_B (No Times)</span>
+              <span>No Times</span>
             </label>
           </div>
           {errors.reg_type && (
@@ -241,13 +250,16 @@ export function RegularizationRequestForm({
       </div>
 
       <div className="flex justify-end pt-1">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-        >
-          {isSubmitting ? 'Submitting...' : 'Submit Regularization'}
-        </button>
+        <span title={quotaReached ? 'Monthly quota reached' : undefined}>
+          <button
+            type="submit"
+            disabled={isSubmitting || balanceQuery.isLoading || quotaReached}
+            title={quotaReached ? 'Monthly quota reached' : undefined}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+          >
+            {isSubmitting ? 'Submitting...' : 'Submit Regularization'}
+          </button>
+        </span>
       </div>
     </form>
   );

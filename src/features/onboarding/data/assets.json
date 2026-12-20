@@ -1,0 +1,12 @@
+[
+  { "assignmentId": "ast-1001", "employeeId": "EMP-1001", "asset_code": "AST-LAP-101", "asset_type": "LAPTOP", "asset_name": "MacBook Air M3 13-inch", "assigned_on": "2026-11-01", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1002", "employeeId": "EMP-1002", "asset_code": "AST-LAP-102", "asset_type": "LAPTOP", "asset_name": "ThinkPad X1 Carbon Gen 11", "assigned_on": "2026-11-02", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1003", "employeeId": "EMP-1003", "asset_code": "AST-MON-103", "asset_type": "MONITOR", "asset_name": "Dell 24 FHD IPS Monitor", "assigned_on": "2026-11-03", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1004", "employeeId": "EMP-1004", "asset_code": "AST-LAP-104", "asset_type": "LAPTOP", "asset_name": "MacBook Pro 14-inch M3", "assigned_on": "2026-11-04", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1005", "employeeId": "EMP-1005", "asset_code": "AST-CRD-105", "asset_type": "ACCESS_CARD", "asset_name": "RFID Office Smart Badge", "assigned_on": "2026-11-05", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1006", "employeeId": "EMP-1006", "asset_code": "AST-LAP-106", "asset_type": "LAPTOP", "asset_name": "HP EliteBook 840 G10", "assigned_on": "2026-11-06", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1007", "employeeId": "EMP-1007", "asset_code": "AST-KBM-107", "asset_type": "KEYBOARD_MOUSE", "asset_name": "Logitech MK540 Wireless Combo", "assigned_on": "2026-11-07", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1008", "employeeId": "EMP-1008", "asset_code": "AST-MON-108", "asset_type": "MONITOR", "asset_name": "LG 27 IPS QHD Display", "assigned_on": "2026-11-08", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1009", "employeeId": "EMP-1009", "asset_code": "AST-LAP-109", "asset_type": "LAPTOP", "asset_name": "MacBook Pro 14-inch M3 Pro", "assigned_on": "2026-11-09", "acknowledgement_status": "PENDING" },
+  { "assignmentId": "ast-1010", "employeeId": "EMP-1010", "asset_code": "AST-PHN-110", "asset_type": "PHONE", "asset_name": "Pixel 8a Corporate Handset", "assigned_on": "2026-11-10", "acknowledgement_status": "PENDING" }
+]

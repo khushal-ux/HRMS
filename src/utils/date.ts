@@ -1,3 +1,5 @@
+import { eachDayOfInterval, isValid, isWeekend as isWeekendDate, parseISO } from 'date-fns';
+
 /**
  * Date helpers. All dates are handled as LOCAL calendar dates in "YYYY-MM-DD" form.
  * (`new Date().toISOString().slice(0, 10)` returns the UTC date, which is the wrong
@@ -16,6 +18,12 @@ export function todayISO(): string {
 export function parseISODate(value: string): Date {
   const [year, month, day] = value.split('-').map(Number);
   return new Date(year, (month || 1) - 1, day || 1);
+}
+
+export function isValidISODate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = parseISO(value);
+  return isValid(parsed) && toLocalISODate(parsed) === value;
 }
 
 export function addDaysISO(value: string, days: number): string {
@@ -44,12 +52,11 @@ export function localDateTimeISO(date: string, hour: number, minute: number): st
 
 /** Number of Mon-Fri days between two dates, both inclusive. */
 export function countWeekdays(start: string, end: string): number {
-  if (end < start) return 0;
-  let count = 0;
-  for (let cursor = start; cursor <= end; cursor = addDaysISO(cursor, 1)) {
-    if (!isWeekend(cursor)) count += 1;
-  }
-  return count;
+  if (!isValidISODate(start) || !isValidISODate(end) || end < start) return 0;
+  const startDate = parseISO(start);
+  const endDate = parseISO(end);
+  if (!isValid(startDate) || !isValid(endDate) || toLocalISODate(startDate) !== start || toLocalISODate(endDate) !== end) return 0;
+  return eachDayOfInterval({ start: startDate, end: endDate }).filter((date) => !isWeekendDate(date)).length;
 }
 
 export function formatTime(iso: string | null | undefined): string {

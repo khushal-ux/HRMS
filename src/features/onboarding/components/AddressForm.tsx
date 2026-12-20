@@ -1,24 +1,28 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { MapPin, Home } from "lucide-react";
-import { updateAddresses } from "../api/onboardingApi";
+import { getOnboardingDraft, getProfile, saveOnboardingDraft, updateAddresses } from "../api/onboardingApi";
+import { useOnboardingAutosave } from "../hooks/useOnboardingAutosave";
+import { AutosaveFeedback } from "./AutosaveFeedback";
+import { isOnboardingApiEnabled } from "../../auth/auth";
+import { getErrorMessage } from "../../../utils/apiError";
 
 interface AddressFormProps {
   onSuccess?: () => void;
 }
 
 const singleAddressSchema = yup.object({
-  addressLine: yup.string().required("Address is required"),
-  city: yup.string().required("City is required"),
-  state: yup.string().required("State is required"),
+  addressLine: yup.string().trim().max(200, "Address must be 200 characters or fewer").required("Address is required"),
+  city: yup.string().trim().max(100, "City must be 100 characters or fewer").required("City is required"),
+  state: yup.string().trim().max(100, "State must be 100 characters or fewer").required("State is required"),
   postalCode: yup
     .string()
     .required("Postal code is required")
     .matches(/^[0-9]{6}$/, "Enter a valid 6-digit PIN code"),
-  country: yup.string().required("Country is required"),
+  country: yup.string().trim().max(100, "Country must be 100 characters or fewer").required("Country is required"),
 });
 
 const addressSchema = yup.object({
@@ -37,13 +41,17 @@ const emptyAddress: AddressFormValues["currentAddress"] = {
 };
 
 export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
+  const [formError, setFormError] = useState("");
+  const [sameAsCurrent, setSameAsCurrent] = useState(false);
   const {
     register,
     control,
     handleSubmit,
+    reset,
+    getValues,
     setValue,
     clearErrors,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<AddressFormValues>({
     resolver: yupResolver(addressSchema),
     mode: "onBlur",
@@ -52,13 +60,35 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
       permanentAddress: { ...emptyAddress },
     },
   });
+  const autosave = useOnboardingAutosave({ isDirty, getValues, reset, saveDraft: (values) => saveOnboardingDraft("address", values) });
+
+  useEffect(() => {
+    reset(getOnboardingDraft("address", { currentAddress: { ...emptyAddress }, permanentAddress: { ...emptyAddress } }));
+    if (!isOnboardingApiEnabled()) return;
+
+    let active = true;
+    void getProfile()
+      .then((profile) => {
+        if (!active) return;
+        reset(profile.addresses, { keepDirtyValues: true });
+        const current = profile.addresses.currentAddress;
+        const permanent = profile.addresses.permanentAddress;
+        setSameAsCurrent(Boolean(current.addressLine.trim()) && Object.keys(emptyAddress).every((field) => (
+          current[field as keyof typeof emptyAddress] === permanent[field as keyof typeof emptyAddress]
+        )));
+      })
+      .catch((error: unknown) => {
+        if (active) setFormError(getErrorMessage(error, "Unable to load your addresses."));
+      });
+    return () => {
+      active = false;
+    };
+  }, [reset]);
 
   const currentAddress = useWatch({
     control,
     name: "currentAddress",
   });
-
-  const [sameAsCurrent, setSameAsCurrent] = React.useState(false);
 
   const copyCurrentAddress = (checked: boolean) => {
     setSameAsCurrent(checked);
@@ -87,11 +117,12 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
   const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
   const onSubmit = async (data: AddressFormValues) => {
+    setFormError("");
     try {
       await updateAddresses(data);
       onSuccess?.();
     } catch (error) {
-      console.error("Error saving address details:", error);
+      setFormError(getErrorMessage(error, "Unable to save your addresses."));
     }
   };
 
@@ -106,6 +137,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
         <input
           {...register(`${prefix}.addressLine`)}
           disabled={disabled}
+          maxLength={200}
           placeholder="House no., street, locality"
           className={inputClass}
         />
@@ -121,6 +153,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
         <input
           {...register(`${prefix}.city`)}
           disabled={disabled}
+          maxLength={100}
           placeholder="Enter city"
           className={inputClass}
         />
@@ -136,6 +169,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
         <input
           {...register(`${prefix}.state`)}
           disabled={disabled}
+          maxLength={100}
           placeholder="Enter state"
           className={inputClass}
         />
@@ -167,6 +201,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
         <input
           {...register(`${prefix}.country`)}
           disabled={disabled}
+          maxLength={100}
           placeholder="Enter country"
           className={inputClass}
         />
@@ -180,10 +215,10 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full">
+    <form onSubmit={handleSubmit(onSubmit)} onBlurCapture={autosave.onBlurCapture} className="w-full">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {/* Header */}
-        <div className="border-b border-slate-100 px-6 py-5 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5 sm:px-8">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
               <MapPin size={22} />
@@ -198,9 +233,11 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSuccess }) => {
               </p>
             </div>
           </div>
+          <AutosaveFeedback isDirty={isDirty} status={autosave.status} />
         </div>
 
         <div className="space-y-7 px-6 py-6 sm:px-8">
+          {formError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
           {/* Current Address */}
           <section>
             <div className="mb-4 flex items-center gap-2">

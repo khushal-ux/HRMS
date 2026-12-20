@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { todayISO } from '../../../utils/date';
 import type { PartialDayRequestInput } from '../types/attendance.types';
+import { Spinner } from './Spinner';
 
 const partialDaySchema = z
   .object({
@@ -15,6 +16,10 @@ const partialDaySchema = z
       .trim()
       .min(10, 'Reason must be at least 10 characters')
       .max(500, 'Reason cannot exceed 500 characters'),
+  })
+  .refine((data) => data.request_date >= todayISO(), {
+    message: 'Request date cannot be in the past',
+    path: ['request_date'],
   })
   .refine((data) => data.end_time > data.start_time, {
     message: 'End time must be after start time',
@@ -52,8 +57,8 @@ export function PartialDayRequestForm({
     formState: { errors },
   } = useForm<PartialDayFormValues>({
     resolver: zodResolver(partialDaySchema),
-    mode: 'onBlur',
-    defaultValues: buildDefaults(defaultValues),
+    mode: 'onBlur', // inline zod messages appear when a field loses focus
+    reValidateMode: 'onChange', // ...and clear as soon as the value becomes valid    defaultValues: buildDefaults(defaultValues),
   });
 
   async function submit(values: PartialDayFormValues) {
@@ -80,14 +85,7 @@ export function PartialDayRequestForm({
         </p>
       </div>
 
-      {serverError && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
-        >
-          {serverError}
-        </div>
-      )}
+     
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -100,9 +98,10 @@ export function PartialDayRequestForm({
           <input
             id="partial-request-date"
             type="date"
+            min={todayISO()}
             {...register('request_date')}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
-          />
+            aria-invalid={errors.request_date ? true : undefined}
+            className={`mt-1 block w-full rounded-lg border ${errors.request_date ? 'border-rose-400' : 'border-slate-300'} px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none`}          />
           {errors.request_date && (
             <p className="mt-1 text-xs text-rose-600">{errors.request_date.message}</p>
           )}
@@ -118,7 +117,8 @@ export function PartialDayRequestForm({
           <select
             id="partial-absence-type"
             {...register('absence_type')}
-            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
+            aria-invalid={errors.absence_type ? true : undefined}
+            className={`mt-1 block w-full rounded-lg border ${errors.absence_type ? 'border-rose-400' : 'border-slate-300'} px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none`}
           >
             <option value="LATE_ARRIVAL">LATE_ARRIVAL</option>
             <option value="EARLY_DEPARTURE">EARLY_DEPARTURE</option>
@@ -142,8 +142,9 @@ export function PartialDayRequestForm({
             id="partial-start-time"
             type="time"
             {...register('start_time')}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
-          />
+            aria-invalid={errors.start_time ? true : undefined}
+            className={`mt-1 block w-full rounded-lg border ${errors.start_time ? 'border-rose-400' : 'border-slate-300'} px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none`}
+                      />
           {errors.start_time && (
             <p className="mt-1 text-xs text-rose-600">{errors.start_time.message}</p>
           )}
@@ -160,7 +161,8 @@ export function PartialDayRequestForm({
             id="partial-end-time"
             type="time"
             {...register('end_time')}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
+            aria-invalid={errors.end_time ? true : undefined}
+            className={`mt-1 block w-full rounded-lg border ${errors.end_time ? 'border-rose-400' : 'border-slate-300'} px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none`}
           />
           {errors.end_time && (
             <p className="mt-1 text-xs text-rose-600">{errors.end_time.message}</p>
@@ -186,15 +188,23 @@ export function PartialDayRequestForm({
           <p className="mt-1 text-xs text-rose-600">{errors.reason.message}</p>
         )}
       </div>
-
+      {serverError && (
+        <div role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+          <span aria-hidden="true">⚠</span>
+          <span>{serverError}</span>
+        </div>
+      )}
       <div className="flex justify-end pt-1">
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-        >
-          {isSubmitting ? 'Submitting...' : 'Submit Partial-Day Request'}
-        </button>
+          aria-busy={isSubmitting}
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"        >
+          {isSubmitting ? (
+            <><Spinner />Submitting...</>
+          ) : (
+            'Submit Partial-Day Request'
+          )}        </button>
       </div>
     </form>
   );

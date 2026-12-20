@@ -10,6 +10,8 @@ const styles: Record<LeaveStatusCode, string> = {
 const labels: Record<LeaveStatusCode, string> = { PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected', CANCELLED: 'Cancelled' };
 
 export default function LeaveStatusBadge({ status }: { status?: BadgeStatus }) {
-  const code = (status ?? 'Pending').toLocaleUpperCase() as LeaveStatusCode;
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${styles[code]}`}>{labels[code]}</span>;
+  const code = (status ?? 'Pending').toLocaleUpperCase();
+  const style = code.startsWith('PENDING') ? styles.PENDING : styles[code as LeaveStatusCode] ?? styles.CANCELLED;
+  const label = code === 'PENDING_RM' ? 'Pending RM' : code === 'PENDING_HR' ? 'Pending HR' : code === 'PENDING_MD' ? 'Pending MD' : labels[code as LeaveStatusCode] ?? status ?? 'Pending';
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${style}`}>{label}</span>;
 }

@@ -29,6 +29,12 @@ export interface AttendanceLogRecord {
   clock_out: string | null; // ISO timestamp or null
   total_hours: number;
   status: AttendanceStatus;
+  sessions?: AttendanceSession[];
+}
+
+export interface AttendanceSession {
+  clock_in: string;
+  clock_out: string | null;
 }
 
 export interface PartialDayRequestInput {
@@ -69,6 +75,21 @@ export interface RegularizationRequestRecord extends RegularizationRequestInput 
   overall_status: RegularizationOverallStatus;
   rejection_reason?: string | null;
   created_at: string;
+}
+export interface RegularizationBalance {
+  month: string; // YYYY-MM
+  quota: number; // allowed per type per month
+  TYPE_A: { used: number };
+  TYPE_B: { used: number };
+}
+
+export interface TeamPartialDayRequest extends PartialDayRequestRecord {
+  employee_name: string;
+}
+
+export interface TeamRegularizationRequest extends RegularizationRequestRecord {
+  employee_name: string;
+  my_step: 'RM' | 'DLM';
 }
 
 export type WorkMode = 'PRESENT' | 'WFH';
@@ -112,6 +133,9 @@ export interface CalendarDayCell {
   isToday?: boolean;
   marker: DayMarkerType;
   punchSummary?: string;
+  clockIn?: string | null;
+  clockOut?: string | null;
+  totalHours?: number;
 }
 
 export interface AttendanceLogItem {

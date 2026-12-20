@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../hooks/useAuth';
-import { applyLeave, cancelLeave, getLeaveBalance, getLeaveHistory, getLeaveTypes, getPendingLeave } from './leaveApi';
+import { applyLeave, cancelLeave, getApprovedLeaveRecords, getLeaveBalance, getLeaveHistory, getLeaveTypes, getPendingLeave } from './leaveApi';
 import type { LeaveApplicationInput, LeaveHistoryFilters } from './types';
 
 /** Query keys always include the employeeId so cached data can never be shared between users. */
@@ -10,6 +10,7 @@ export const leaveKeys = {
   balance: (employeeId: string) => ['leave', employeeId, 'balance'] as const,
   history: (employeeId: string, filters: LeaveHistoryFilters = {}) => ['leave', employeeId, 'history', filters] as const,
   pending: (employeeId: string) => ['leave', employeeId, 'pending'] as const,
+  approved: (employeeId: string) => ['leave', employeeId, 'approved'] as const,
 };
 
 export function useLeaveTypes() {
@@ -31,11 +32,17 @@ export function usePendingLeave() {
   return useQuery({ queryKey: leaveKeys.pending(user.employeeId), queryFn: () => getPendingLeave(user.employeeId) });
 }
 
+export function useApprovedLeave() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: leaveKeys.approved(user.employeeId), queryFn: () => getApprovedLeaveRecords(user.employeeId) });
+}
+
 function useRefreshLeave() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: leaveKeys.all(user.employeeId) });
+    void queryClient.invalidateQueries({ queryKey: leaveKeys.balance(user.employeeId) });
     // Approved/pending leave also shows up in the attendance calendar and request feed.
     void queryClient.invalidateQueries({ queryKey: ['attendance', user.employeeId] });
   };

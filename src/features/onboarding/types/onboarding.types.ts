@@ -14,6 +14,7 @@ export interface ContactDetails {
 }
 
 
+
 export interface EducationEntry {
   id: string;
   educationLevel: string;
@@ -65,3 +66,14 @@ export interface ExperienceEntry {
 }
 
 export type ExperienceFormInput = Omit<ExperienceEntry, "id">;
+
+export type AssetAcknowledgementStatus = "PENDING" | "ACKNOWLEDGED";
+
+export interface AssetAssignment {
+  assignmentId: string;
+  asset_code: string;
+  asset_type: string;
+  asset_name: string;
+  assigned_on: string;
+  acknowledgement_status: AssetAcknowledgementStatus;
+}

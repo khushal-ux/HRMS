@@ -2,6 +2,7 @@
 import { addDaysISO, formatHours, formatTime, isWeekend, parseISODate, toLocalISODate } from '../../../utils/date';
 import { getHoliday } from '../api/attendanceSeed';
 import type { LeaveApplication } from '../../leave/types';
+import type { HrmsUser } from '../../auth/auth';
 import type {
   AttendanceLogItem,
   AttendanceLogRecord,
@@ -10,7 +11,54 @@ import type {
   DayMarkerType,
   PartialDayRequestRecord,
   RegularizationRequestRecord,
+  TeamRegularizationRequest,
 } from '../types/attendance.types';
+
+export type AttendanceLogEmployee = Pick<HrmsUser, 'id' | 'employeeId' | 'firstName' | 'lastName' | 'reportingManagerId' | 'managerId'>;
+
+export function selectAttendanceLogEmployees(
+  employees: AttendanceLogEmployee[],
+  user: AttendanceLogEmployee,
+  isHr: boolean,
+  isAdmin: boolean,
+  isManager: boolean
+): AttendanceLogEmployee[] {
+  if (isHr || isAdmin) return employees;
+  if (!isManager) return [];
+  return [
+    user,
+    ...employees.filter((employee) =>
+      employee.employeeId !== user.employeeId
+      && (employee.reportingManagerId ?? employee.managerId) === user.id
+    ),
+  ];
+}
+
+export function attendanceLogsToCsv(rows: AttendanceLogRecord[]): string {
+  const csvCell = (value: string) => `"${value.replaceAll('"', '""')}"`;
+  return [
+    ['Date', 'Status', 'Clock in', 'Clock out', 'Hours'].map(csvCell).join(','),
+    ...rows.map((row) => [
+      row.log_date,
+      row.status.replace('_', ' '),
+      formatTime(row.clock_in),
+      formatTime(row.clock_out),
+      row.total_hours > 0 ? formatHours(row.total_hours) : '—',
+    ].map(csvCell).join(',')),
+  ].join('\r\n');
+}
+
+export function filterRegularizationApprovals(
+  requests: TeamRegularizationRequest[],
+  organizationView: boolean
+): TeamRegularizationRequest[] {
+  if (organizationView) return [...requests];
+  return requests.filter((request) =>
+    request.my_step === 'RM'
+      ? request.overall_status === 'PENDING_RM' || request.overall_status === 'PENDING_DLM'
+      : request.overall_status === 'PENDING_DLM'
+  );
+}
 
 export function monthBounds(year: number, month: number): { from: string; to: string } {
   return { from: toLocalISODate(new Date(year, month, 1)), to: toLocalISODate(new Date(year, month + 1, 0)) };
@@ -58,6 +106,9 @@ export function buildCalendarCells(year: number, month: number, rows: Attendance
       isToday: date === today,
       marker: row ? markerFor(row.status) : 'NONE',
       punchSummary: inCurrentMonth ? punchSummary(row, date, today) : undefined,
+      clockIn: row?.clock_in,
+      clockOut: row?.clock_out,
+      totalHours: row?.total_hours,
     });
   }
   return cells;
@@ -150,18 +201,20 @@ export function buildRequestFeed(
       id: req.id, status,
       title: `Regularization • ${req.request_date}`,
       subtitle: req.note,
-      stageOrMeta: req.overall_status === 'PENDING_RM' ? 'Stage: RM approval' : req.overall_status === 'PENDING_DLM' ? 'Stage: DLM approval' : status === 'Rejected' && req.rejection_reason ? `Rejected: ${req.rejection_reason}` : `Status: ${status}`,
+      stageOrMeta: req.overall_status === 'PENDING_RM' ? 'Stage: RM approval' : req.overall_status === 'PENDING_DLM' ? 'Stage: Final approval' : status === 'Rejected' && req.rejection_reason ? `Rejected: ${req.rejection_reason}` : `Status: ${status}`,
       tone: status === 'Approved' ? 'emerald' : status === 'Rejected' ? 'rose' : 'amber',
     } });
   });
 
   leaves.forEach((item) => {
-    const status = item.status ?? 'Pending';
+    const code = (item.status ?? 'Pending').toUpperCase();
+    const status = code === 'APPROVED' ? 'Approved' : code === 'REJECTED' ? 'Rejected' : code === 'CANCELLED' ? 'Cancelled' : 'Pending';
+    const progress = code === 'PENDING_RM' ? 'Submitted — waiting for RM' : code === 'PENDING_HR' ? 'RM approved — waiting for HR' : code === 'PENDING_MD' ? 'Submitted — waiting for MD' : status === 'Rejected' && item.rejectionReason ? `Rejected: ${item.rejectionReason}` : `Status: ${status}`;
     entries.push({ sortKey: item.startDate, item: {
       id: item.id, status,
       title: `${leaveTypeName(item.leaveTypeId)} • ${item.startDate}${item.endDate !== item.startDate ? ` to ${item.endDate}` : ''}`,
       subtitle: item.reason,
-      stageOrMeta: `Status: ${status}`,
+      stageOrMeta: progress,
       tone: status === 'Approved' ? 'emerald' : status === 'Rejected' ? 'rose' : status === 'Cancelled' ? 'slate' : 'amber',
     } });
   });

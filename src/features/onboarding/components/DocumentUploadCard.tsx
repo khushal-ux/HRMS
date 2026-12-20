@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   uploadDocument,
   type DocumentItem,
@@ -18,25 +18,26 @@ function DocumentUploadCard({
   onCancelReupload,
   onUploadSuccess,
 }: DocumentUploadCardProps) {
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(
+    replaceDocument?.category || ""
+  );
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [success, setSuccess] = useState("");
 
-  useEffect(() => {
-    setSelectedFile(null);
-    setError("");
-    setSuccess("");
-    setProgress(0);
-    setCategory(replaceDocument?.category || "");
-  }, [replaceDocument]);
+  const activeCategory = replaceDocument?.category || category;
 
   const handleFile = (file: File | null) => {
     setError("");
     setSuccess("");
     setProgress(0);
+
+    if (!activeCategory) {
+      setError("Please select a document category first.");
+      return;
+    }
 
     if (file && file.size > 5 * 1024 * 1024) {
       setError("File size should not exceed 5 MB.");
@@ -48,7 +49,7 @@ function DocumentUploadCard({
   };
 
   const handleUpload = async () => {
-    if (!selectedFile || (!category && !replaceDocument)) {
+    if (!selectedFile || !activeCategory) {
       setError("Please select a category and file.");
       return;
     }
@@ -61,7 +62,7 @@ function DocumentUploadCard({
 
       await uploadDocument(
         selectedFile,
-        replaceDocument ? replaceDocument.category : category,
+        activeCategory,
         (value) => setProgress(value),
         replaceDocument?.id
       );
@@ -111,15 +112,23 @@ function DocumentUploadCard({
       </p>
 
       <div className="mt-5">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label
+          htmlFor="document-category"
+          className="block text-sm font-medium text-gray-700 mb-2"
+        >
           Document Category
         </label>
 
         <select
-          className="w-full border border-gray-300 rounded-lg p-3 text-sm"
-          value={replaceDocument ? replaceDocument.category : category}
+          id="document-category"
+          className="w-full border border-gray-300 rounded-lg p-3 text-sm disabled:bg-gray-100 disabled:cursor-not-allowed"
+          value={activeCategory}
           disabled={isUploading || !!replaceDocument}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => {
+            setCategory(e.target.value);
+            setSelectedFile(null);
+            setError("");
+          }}
         >
           <option value="">Select document category</option>
           <option value="aadhaar">Aadhaar Card</option>
@@ -131,52 +140,92 @@ function DocumentUploadCard({
       </div>
 
       <div className="mt-5">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Choose Document
-        </label>
+       <label
+  htmlFor="document-upload"
+  className="block text-sm font-medium text-gray-700 mb-2"
+>
+  Choose Document
+</label>
 
         <div
-          className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center"
+          className={`border-2 border-dashed border-gray-300 rounded-xl p-8 text-center flex flex-col items-center justify-center ${
+            !activeCategory
+              ? "bg-gray-100 opacity-60 cursor-not-allowed"
+              : "bg-white"
+          }`}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
 
-            if (!isUploading) {
+            if (!isUploading && activeCategory) {
               handleFile(e.dataTransfer.files[0] || null);
             }
           }}
         >
-          <p className="text-sm text-gray-600">
-            Drag and drop your file here
-          </p>
+          {!selectedFile ? (
+            <>
+              <p className="text-sm text-gray-600">
+                Drag and drop your file here
+              </p>
 
-          <p className="text-xs text-gray-400 mt-2">
-            or choose a file from your computer
-          </p>
+              <p className="text-xs text-gray-400 mt-2">
+                or choose a file from your computer
+              </p>
+
+              <label
+                htmlFor="document-upload"
+                className={`mt-4 inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-medium ${
+                  activeCategory && !isUploading
+                    ? "bg-blue-600 text-white cursor-pointer hover:bg-blue-700"
+                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                }`}
+              >
+                Choose File
+              </label>
+            </>
+          ) : (
+            <div className="flex flex-col items-center justify-center">
+              <p className="text-sm font-medium text-gray-700">
+                Selected file
+              </p>
+
+              <p className="text-sm text-gray-600 mt-2 break-all">
+                {selectedFile.name}
+              </p>
+
+              <button
+                type="button"
+                disabled={isUploading}
+                onClick={() => setSelectedFile(null)}
+                className="text-sm text-red-600 mt-3 hover:underline disabled:opacity-50"
+              >
+                Remove file
+              </button>
+            </div>
+          )}
 
           <input
+            id="document-upload"
             type="file"
             accept=".pdf,.jpg,.jpeg,.png"
-            disabled={isUploading}
-            className="mt-4 w-full text-sm"
+            disabled={!activeCategory || isUploading}
+            className="sr-only"
             onChange={(e) => {
               handleFile(e.target.files?.[0] || null);
               e.target.value = "";
             }}
           />
 
-          {selectedFile && (
-            <p className="text-sm text-gray-600 mt-2">
-              Selected file: {selectedFile.name}
+          {error && (
+            <p className="text-sm text-red-600 mt-3" role="alert">
+              {error}
             </p>
           )}
 
-          {error && (
-            <p className="text-sm text-red-600 mt-2">{error}</p>
-          )}
-
           {success && (
-            <p className="text-sm text-green-600 mt-2">{success}</p>
+            <p className="text-sm text-green-600 mt-3" role="status">
+              {success}
+            </p>
           )}
         </div>
       </div>
@@ -188,7 +237,14 @@ function DocumentUploadCard({
             <span>{progress}%</span>
           </div>
 
-          <div className="w-full h-2 bg-gray-200 rounded-full">
+          <div
+            role="progressbar"
+            aria-label="Document upload progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            className="w-full h-2 bg-gray-200 rounded-full"
+          >
             <div
               className="h-2 bg-blue-600 rounded-full transition-all"
               style={{ width: `${progress}%` }}
@@ -204,7 +260,7 @@ function DocumentUploadCard({
           disabled={
             isUploading ||
             !selectedFile ||
-            (!category && !replaceDocument)
+            !activeCategory
           }
           className="mt-5 bg-blue-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium disabled:bg-gray-400"
         >

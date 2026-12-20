@@ -208,5 +208,115 @@
     "amount": 2100,
     "status": "Pending",
     "comment": "Customer calls"
+  },
+  {
+    "id": "EXP-1001-DRAFT",
+    "employeeId": "EMP-1001",
+    "categoryId": "CAT004",
+    "title": "Stationery - draft",
+    "expenseDate": "2026-11-25",
+    "currency": "INR",
+    "amount": 420,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1002-DRAFT",
+    "employeeId": "EMP-1002",
+    "categoryId": "CAT001",
+    "title": "Local cab - draft",
+    "expenseDate": "2026-11-26",
+    "currency": "INR",
+    "amount": 680,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1003-DRAFT",
+    "employeeId": "EMP-1003",
+    "categoryId": "CAT002",
+    "title": "Project meal - draft",
+    "expenseDate": "2026-11-26",
+    "currency": "INR",
+    "amount": 950,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1004-DRAFT",
+    "employeeId": "EMP-1004",
+    "categoryId": "CAT004",
+    "title": "Office supplies - draft",
+    "expenseDate": "2026-11-27",
+    "currency": "INR",
+    "amount": 510,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1005-DRAFT",
+    "employeeId": "EMP-1005",
+    "categoryId": "CAT001",
+    "title": "Client transit - draft",
+    "expenseDate": "2026-11-28",
+    "currency": "INR",
+    "amount": 740,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1006-DRAFT",
+    "employeeId": "EMP-1006",
+    "categoryId": "CAT005",
+    "title": "Internet reimbursement - draft",
+    "expenseDate": "2026-11-28",
+    "currency": "INR",
+    "amount": 1200,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1007-DRAFT",
+    "employeeId": "EMP-1007",
+    "categoryId": "CAT001",
+    "title": "Travel fare - draft",
+    "expenseDate": "2026-11-29",
+    "currency": "INR",
+    "amount": 890,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1008-DRAFT",
+    "employeeId": "EMP-1008",
+    "categoryId": "CAT002",
+    "title": "Team refreshment - draft",
+    "expenseDate": "2026-11-29",
+    "currency": "INR",
+    "amount": 630,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1009-DRAFT",
+    "employeeId": "EMP-1009",
+    "categoryId": "CAT001",
+    "title": "Office commute - draft",
+    "expenseDate": "2026-11-30",
+    "currency": "INR",
+    "amount": 560,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
+  },
+  {
+    "id": "EXP-1010-DRAFT",
+    "employeeId": "EMP-1010",
+    "categoryId": "CAT004",
+    "title": "Interview supplies - draft",
+    "expenseDate": "2026-11-30",
+    "currency": "INR",
+    "amount": 385,
+    "status": "Draft",
+    "comment": "Awaiting claim submission"
   }
 ]

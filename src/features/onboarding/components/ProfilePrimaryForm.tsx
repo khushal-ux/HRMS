@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -8,30 +8,41 @@ import {
   Droplets,
   ArrowRight,
 } from "lucide-react";
-import { updatePrimaryDetails } from "../api/onboardingApi";
+import { getOnboardingDraft, getProfile, saveOnboardingDraft, updatePrimaryDetails } from "../api/onboardingApi";
+import { useOnboardingAutosave } from "../hooks/useOnboardingAutosave";
+import { AutosaveFeedback } from "./AutosaveFeedback";
+import { isOnboardingApiEnabled } from "../../auth/auth";
+import { getErrorMessage } from "../../../utils/apiError";
 
 const primarySchema = yup.object({
+  // .required() comes first so an empty field shows "required", not "too short"
   firstName: yup
     .string()
     .trim()
+    .required("First name is required")
     .min(2, "First name must be at least 2 characters")
-    .required("First name is required"),
+    .max(80, "First name must be 80 characters or fewer")
+    .matches(/^[\p{L}\p{M}][\p{L}\p{M}'’ -]*$/u, "Enter a valid first name"),
 
   lastName: yup
     .string()
     .trim()
+    .required("Last name is required")
     .min(2, "Last name must be at least 2 characters")
-    .required("Last name is required"),
+    .max(80, "Last name must be 80 characters or fewer")
+    .matches(/^[\p{L}\p{M}][\p{L}\p{M}'’ -]*$/u, "Enter a valid last name"),
 
   dateOfBirth: yup
     .string()
     .required("Date of birth is required")
     .test("valid-dob", "Enter a valid past date of birth", (value) => {
-      if (!value) return false;
-      const date = new Date(value);
-      const year = date.getFullYear();
+      if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const [year, month, day] = value.split("-").map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
       const today = new Date();
-      return !Number.isNaN(date.getTime()) && year >= 1900 && date <= today;
+      const isCalendarDate = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+      const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      return isCalendarDate && year >= 1900 && date.getTime() <= todayUtc;
     }),
 
   gender: yup.string().required("Please select a gender"),
@@ -40,6 +51,7 @@ const primarySchema = yup.object({
 });
 
 type PrimaryFormValues = yup.InferType<typeof primarySchema>;
+const primaryDefaults: PrimaryFormValues = { firstName: "", lastName: "", dateOfBirth: "", gender: "", bloodGroup: "" };
 
 interface ProfilePrimaryFormProps {
   onSuccess?: () => void;
@@ -48,28 +60,45 @@ interface ProfilePrimaryFormProps {
 export const ProfilePrimaryForm: React.FC<ProfilePrimaryFormProps> = ({
   onSuccess,
 }) => {
+  const [formError, setFormError] = useState("");
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    reset,
+    getValues,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<PrimaryFormValues>({
     resolver: yupResolver(primarySchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      dateOfBirth: "",
-      gender: "",
-      bloodGroup: "",
-    },
+    defaultValues: primaryDefaults,
+    mode: "onBlur",
   });
+  const autosave = useOnboardingAutosave({ isDirty, getValues, reset, saveDraft: (values) => saveOnboardingDraft("primary", values) });
+
+  useEffect(() => {
+    reset(getOnboardingDraft("primary", primaryDefaults));
+    if (!isOnboardingApiEnabled()) return;
+
+    let active = true;
+    void getProfile()
+      .then((profile) => {
+        if (active) reset(profile.primary, { keepDirtyValues: true });
+      })
+      .catch((error: unknown) => {
+        if (active) setFormError(getErrorMessage(error, "Unable to load your profile."));
+      });
+    return () => {
+      active = false;
+    };
+  }, [reset]);
 
   const onSubmit = async (data: PrimaryFormValues) => {
+    setFormError("");
     try {
       await updatePrimaryDetails(data);
       // toast.success("Primary details saved!");
       onSuccess?.();
     } catch (error) {
-      console.error("Failed to save primary details:", error);
+      setFormError(getErrorMessage(error, "Unable to save your profile."));
     }
   };
 
@@ -80,28 +109,22 @@ export const ProfilePrimaryForm: React.FC<ProfilePrimaryFormProps> = ({
     "mb-1.5 block text-sm font-medium text-slate-700";
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full">
+    <form onSubmit={handleSubmit(onSubmit)} onBlurCapture={autosave.onBlurCapture} className="w-full">
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {/* Form Header */}
         <div className="border-b border-slate-100 px-6 py-5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <UserRound size={22} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600"><UserRound size={22} /></div>
+              <div><h2 className="text-lg font-semibold text-slate-900">Primary Information</h2><p className="mt-0.5 text-sm text-slate-500">Enter your basic personal details.</p></div>
             </div>
-
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900">
-                Primary Information
-              </h2>
-              <p className="mt-0.5 text-sm text-slate-500">
-                Enter your basic personal details.
-              </p>
-            </div>
+            <AutosaveFeedback isDirty={isDirty} status={autosave.status} />
           </div>
         </div>
 
         {/* Fields */}
         <div className="space-y-5 px-6 py-6 sm:px-8">
+          {formError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
           {/* First Name and Last Name */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>

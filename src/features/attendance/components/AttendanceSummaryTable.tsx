@@ -4,6 +4,8 @@ import { formatHours, formatTime, parseISODate } from '../../../utils/date';
 interface AttendanceSummaryTableProps {
   rows?: AttendanceLogRecord[];
   isLoading?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
 }
 
 const statusStyles: Record<AttendanceStatus, string> = {
@@ -22,7 +24,7 @@ function getWeekdayShort(dateStr: string): string {
   return date.toLocaleDateString('en-US', { weekday: 'short' });
 }
 
-export function AttendanceSummaryTable({ rows = [], isLoading = false }: AttendanceSummaryTableProps) {
+export function AttendanceSummaryTable({ rows = [], isLoading = false, errorMessage = null, onRetry }: AttendanceSummaryTableProps) {
   // Newest first. Only real records are shown - no placeholder rows are invented.
   const displayRows = [...rows].sort((a, b) => b.log_date.localeCompare(a.log_date));
 
@@ -50,6 +52,10 @@ export function AttendanceSummaryTable({ rows = [], isLoading = false }: Attenda
                   {Array.from({ length: 6 }, (_, j) => <td key={j} className="px-4 py-3"><div className="h-4 w-14 rounded bg-slate-200" /></td>)}
                 </tr>
               ))
+            ) : errorMessage ? (
+              <tr><td colSpan={6} role="alert" className="px-5 py-8 text-center text-rose-600">
+                {errorMessage}{onRetry && <button type="button" onClick={onRetry} className="ml-2 underline">Retry</button>}
+              </td></tr>
             ) : displayRows.length === 0 ? (
               <tr><td colSpan={6} className="px-5 py-8 text-center text-slate-400">No attendance records yet.</td></tr>
             ) : (
